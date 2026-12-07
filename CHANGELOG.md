@@ -7,6 +7,14 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The Gladys integration SDK goes from 0.16.0 to 0.16.1.
+- Development dependencies are up to date: `date-holidays` 4.0.0 (used only by the tests that check the
+  public holidays), `eslint` 10.16.0, `eslint-config-prettier` 10.1.9 and `globals` 17.15.0.
+
+Nothing else changes: same contract templates, same prices and same `holidays-fr` calendar.
+
 ## [0.2.0] - 2026-11-18
 
 ### Changed
