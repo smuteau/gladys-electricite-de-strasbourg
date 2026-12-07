@@ -7,6 +7,8 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-07
+
 ### Changed
 
 - The Gladys integration SDK goes from 0.16.0 to 0.16.1.
@@ -35,6 +37,7 @@ already created keep working as they are.
 - French national public holidays published to the `holidays-fr` calendar for the Week-end options.
 - User documentation in English, French, German and Spanish.
 
-[Unreleased]: https://github.com/smuteau/gladys-electricite-de-strasbourg/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/smuteau/gladys-electricite-de-strasbourg/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/smuteau/gladys-electricite-de-strasbourg/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/smuteau/gladys-electricite-de-strasbourg/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/smuteau/gladys-electricite-de-strasbourg/releases/tag/v0.1.0
