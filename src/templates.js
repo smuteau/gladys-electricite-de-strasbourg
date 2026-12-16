@@ -1,19 +1,26 @@
 // -----------------------------------------------------------------------------
 // The contract templates the integration offers in the energy contract wizard
-// of Gladys, and the public holiday calendar the Week-end options read. The
-// manifest field `energy_contracts` is GENERATED from this file and the price
-// grid of src/tariffs/ (`npm run templates`); test/templates.test.js fails
-// when the two drift apart.
+// of Gladys, and the tariff calendars they read. The manifest field
+// `energy_contracts` is GENERATED from this file and the price grids of
+// src/tariffs/ (`npm run templates`); test/templates.test.js fails when the two
+// drift apart.
 //
 // Eight templates: the green fixed-price offer of ÉS and its 100 % regional
 // variant, four options each. The prices are those of the customer's own
 // contract, fixed for a year from its signature, so they are inputs pre-filled
 // with the grid in force.
 //
-// The regulated Tarif Bleu is NOT here: it lives in the community catalogue
-// (GladysAssistant/energy-contracts, `electricite-de-strasbourg`), which has
-// one template per subscribed power and the history of prices and
-// subscriptions. Declaring it here too would list it twice in the wizard.
+// One more: the EJP option of the regulated tariff (closed to new customers).
+// It needs the EJP days of ÉS, which only a running integration can publish
+// (src/ejp.js): the community catalogue of Gladys has no way to. Its prices are
+// inputs too, pre-filled with the grid in force: no history of the regulated
+// prices here, the user updates them when the regulated tariff changes.
+//
+// The other regulated options (Base, Heures Creuses, Tempo) are NOT here: they
+// live in the community catalogue (GladysAssistant/energy-contracts,
+// `electricite-de-strasbourg`), which has one template per subscribed power
+// and the history of prices and subscriptions. Declaring them here too would
+// list them twice in the wizard.
 // -----------------------------------------------------------------------------
 
 import { readFileSync } from 'node:fs';
@@ -23,9 +30,11 @@ export const GREEN = JSON.parse(
   readFileSync(new URL('./tariffs/offres-vertes.json', import.meta.url), 'utf8'),
 );
 
+/** The grid in force of the EJP option of the regulated tariff. */
+export const EJP = JSON.parse(readFileSync(new URL('./tariffs/ejp.json', import.meta.url), 'utf8'));
+
 export const TIMEZONE = 'Europe/Paris';
 export const LANGUAGES = ['en', 'fr', 'de', 'es'];
-
 /**
  * The French national public holidays. `holidays-fr` is the key convention of
  * the Gladys energy contracts spec (`holidays-<country>`): another integration
@@ -38,6 +47,24 @@ export const HOLIDAY_CALENDAR = {
   values: ['holiday'],
 };
 export const HOLIDAY_VALUE = 'holiday';
+
+/**
+ * The EJP days of ÉS (src/ejp.js), its own calendar, not EDF's. An EJP day
+ * runs from 7:00 to 1:00 the next day: the calendar day starts at 07:00, like
+ * the Tempo colour at 06:00, so the hour after midnight still reads the day
+ * before. `normal` is published only to undo an `ejp` day.
+ */
+export const EJP_CALENDAR = {
+  key: 'es-ejp-days',
+  granularity: 'day',
+  timezone: TIMEZONE,
+  day_starts_at: '07:00',
+  values: ['normal', 'ejp'],
+};
+export const EJP_VALUE = 'ejp';
+export const NORMAL_VALUE = 'normal';
+export const EJP_PEAK_HOURS = [['07:00', '01:00']];
+export const EJP_TEMPLATE_KEY = 'es-ejp';
 
 /** The usual off-peak hours of Strasbourg Électricité Réseaux; each meter has its own. */
 export const DEFAULT_OFF_PEAK_SLOTS = [['22:00', '06:00']];
@@ -52,6 +79,8 @@ export const RULE_LABELS = {
   weekday: 'Semaine',
   weekend: 'Week-end',
   holiday: 'Jour férié',
+  normal: 'Heures normales',
+  mobile_peak: 'Pointe mobile',
 };
 
 // -- Texts --------------------------------------------------------------------
@@ -404,11 +433,104 @@ function templatesOf(family) {
   });
 }
 
+// -- EJP ------------------------------------------------------------------------
+
+// The smallest power of the option: the grid of the description gives the others.
+const EJP_DEFAULT_POWER = 9;
+
+function ejpPriceInput(key, value, label) {
+  const grid = EJP.applicable_from;
+  return {
+    key,
+    type: 'number',
+    unit: 'EUR/kWh',
+    label,
+    description: {
+      en: `Price including taxes. ÉS grid of ${grid}: ${kwh(value, false)}.`,
+      fr: `Prix TTC. Grille ÉS du ${frDate(grid)} : ${kwh(value, true)}.`,
+      de: `Bruttopreis. ÉS-Tabelle vom ${frDate(grid)}: ${kwh(value, true)}.`,
+      es: `Precio con impuestos. Tabla ÉS del ${frDate(grid)}: ${kwh(value, true)}.`,
+    },
+    default: value,
+    required: true,
+  };
+}
+
+function ejpTemplate() {
+  const grid = EJP.applicable_from;
+  const subscriptions = EJP.subscription_per_month;
+  return {
+    key: EJP_TEMPLATE_KEY,
+    name: {
+      en: 'ÉS Regulated tariff – EJP',
+      fr: 'ÉS Tarif réglementé – EJP',
+      de: 'ÉS Regulierter Tarif – EJP',
+      es: 'ÉS Tarifa regulada – EJP',
+    },
+    description: {
+      en: `Regulated tariff of ÉS, EJP option (no longer offered to new customers): a higher kWh price from 7:00 to 1:00 the next day on the 22 EJP days ÉS picks between 1 November and 31 March, normal hours the rest of the year. The EJP days are read from ejp.es.fr or declared by a scene. Pre-filled with the grid of ${grid}: when the regulated tariff changes, give this contract an end date and create a new one with the new prices.`,
+      fr: `Tarif réglementé ÉS, option EJP (plus proposée à la souscription) : prix du kWh plus élevé de 7 h à 1 h le lendemain pendant les 22 jours EJP qu'ÉS choisit entre le 1er novembre et le 31 mars, heures normales le reste de l'année. Les jours EJP sont lus sur ejp.es.fr ou déclarés par une scène. Pré-rempli avec la grille du ${frDate(grid)} : quand le tarif réglementé change, donnez une date de fin à ce contrat et créez-en un nouveau avec les nouveaux prix.`,
+      de: `Regulierter Tarif von ÉS, Option EJP (für Neukunden nicht mehr angeboten): höherer kWh-Preis von 7 Uhr bis 1 Uhr am Folgetag an den 22 EJP-Tagen, die ÉS zwischen dem 1. November und dem 31. März festlegt, normale Stunden im übrigen Jahr. Die EJP-Tage werden von ejp.es.fr gelesen oder von einer Szene gemeldet. Vorbelegt mit der Tabelle vom ${frDate(grid)}: ändert sich der regulierte Tarif, geben Sie diesem Vertrag ein Enddatum und legen Sie einen neuen mit den neuen Preisen an.`,
+      es: `Tarifa regulada de ÉS, opción EJP (ya no se ofrece a nuevos clientes): precio del kWh más alto de 7:00 a 1:00 del día siguiente durante los 22 días EJP que ÉS elige entre el 1 de noviembre y el 31 de marzo, horas normales el resto del año. Los días EJP se leen en ejp.es.fr o los declara una escena. Prerrellenado con la tabla del ${frDate(grid)}: cuando cambie la tarifa regulada, dé una fecha de fin a este contrato y cree uno nuevo con los nuevos precios.`,
+    },
+    country: 'FR',
+    currency: EJP.currency,
+    timezone: TIMEZONE,
+    pricing_mode: 'rules',
+    version: grid,
+    calendars: [EJP_CALENDAR.key],
+    inputs: [
+      ejpPriceInput('normal_price', EJP.normal_price, {
+        en: 'Normal hours kWh price',
+        fr: 'Prix du kWh en heures normales',
+        de: 'kWh-Preis in normalen Stunden',
+        es: 'Precio del kWh en horas normales',
+      }),
+      ejpPriceInput('mobile_peak_price', EJP.mobile_peak_price, {
+        en: 'Mobile peak kWh price (EJP days, 7:00 to 1:00)',
+        fr: 'Prix du kWh en pointe mobile (jours EJP, 7 h à 1 h)',
+        de: 'kWh-Preis zur mobilen Spitzenzeit (EJP-Tage, 7 bis 1 Uhr)',
+        es: 'Precio del kWh en punta móvil (días EJP, de 7:00 a 1:00)',
+      }),
+      {
+        key: 'subscription',
+        type: 'number',
+        unit: 'EUR/month',
+        label: {
+          en: 'Monthly subscription (by subscribed power)',
+          fr: 'Abonnement mensuel (selon la puissance)',
+          de: 'Monatliche Grundgebühr (nach Anschlussleistung)',
+          es: 'Abono mensual (según la potencia contratada)',
+        },
+        description: {
+          en: `Pre-filled for ${EJP_DEFAULT_POWER} kVA. ÉS grid of ${grid} in EUR/month including taxes: ${subscriptionGrid(subscriptions, false)}.`,
+          fr: `Pré-rempli pour ${EJP_DEFAULT_POWER} kVA. Grille ÉS du ${frDate(grid)} en €/mois TTC : ${subscriptionGrid(subscriptions, true)}.`,
+          de: `Vorbelegt für ${EJP_DEFAULT_POWER} kVA. ÉS-Tabelle vom ${frDate(grid)} in €/Monat brutto: ${subscriptionGrid(subscriptions, true)}.`,
+          es: `Prerrellenado para ${EJP_DEFAULT_POWER} kVA. Tabla ÉS del ${frDate(grid)} en €/mes con impuestos: ${subscriptionGrid(subscriptions, true)}.`,
+        },
+        default: subscriptions[String(EJP_DEFAULT_POWER)],
+        required: true,
+      },
+    ],
+    tariff: tariffOf(
+      [
+        {
+          label: RULE_LABELS.mobile_peak,
+          when: { calendar: { [EJP_CALENDAR.key]: EJP_VALUE }, time: EJP_PEAK_HOURS },
+          price: '{{input:mobile_peak_price}}',
+        },
+      ],
+      { label: RULE_LABELS.normal, price: '{{input:normal_price}}' },
+      { calendars: [EJP_CALENDAR.key] },
+    ),
+  };
+}
+
 /** The manifest `energy_contracts` field. */
 export function buildEnergyContracts() {
   return {
-    templates: [...templatesOf('green'), ...templatesOf('green-regional')],
-    calendars: [HOLIDAY_CALENDAR],
+    templates: [...templatesOf('green'), ...templatesOf('green-regional'), ejpTemplate()],
+    calendars: [HOLIDAY_CALENDAR, EJP_CALENDAR],
   };
 }
 

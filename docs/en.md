@@ -1,16 +1,19 @@
 # Électricité de Strasbourg
 
 The green fixed-price offers of ÉS (Électricité de Strasbourg) for the Gladys energy monitoring: Base,
-Off-peak hours and the Week-end options, with or without the 100% regional option.
+Off-peak hours and the Week-end options, with or without the 100% regional option. And the EJP option of the regulated tariff, with the EJP days
+of ÉS.
 
 ## What the integration does
 
-It adds eight contract templates to the contract wizard of Gladys, and gives Gladys the French
-national public holidays the Week-end options need. Gladys then prices your consumption by itself,
+It adds nine contract templates to the contract wizard of Gladys, and gives Gladys the French
+national public holidays the Week-end options need, and the EJP days of ÉS the EJP option needs. Gladys then prices your consumption by itself,
 from the meter you already follow (Linky, TIC, current clamp…).
 
-The integration connects to nothing: neither your ÉS customer area nor the Internet. There is no
-login to type.
+The integration does not connect to your ÉS customer area and there is no login to type. It goes on the
+Internet only for the EJP option, and only if you have an EJP contract: it reads the EJP days on the
+public website [ejp.es.fr](https://ejp.es.fr/) and checks once a day on
+[es.fr](https://particuliers.es.fr/documentation) whether ÉS published a new EJP price grid.
 
 ## The contracts
 
@@ -24,12 +27,14 @@ login to type.
 | ÉS 100% regional green 1 year – Off-peak hours           | Offre électricité verte 100 % régionale     | Those of your contract |
 | ÉS 100% regional green 1 year – Weekend                  | 100 % régionale, Week-end Base option       | Those of your contract |
 | ÉS 100% regional green 1 year – Weekend + Off-peak hours | 100 % régionale, Week-end et Heures Creuses | Those of your contract |
+| ÉS Regulated tariff – EJP                                | Tarif réglementé, option EJP                | Grid in force          |
 
 The name of your contract and its option are on the front of your ÉS bill, under "option tarifaire".
 
-**On the regulated Tarif Bleu?** It is not in this integration: pick the "Électricité de Strasbourg"
-templates of the Gladys community catalogue, in the same wizard. They exist for each subscribed power,
-with the price history.
+**On the regulated Tarif Bleu in Base, Off-peak hours or Tempo?** These options are not in this
+integration: pick the "Électricité de Strasbourg" templates of the Gladys community catalogue, in the
+same wizard. They exist for each subscribed power, with the price history. Only the EJP option is here,
+because the catalogue cannot provide the EJP days.
 
 The offers for businesses are not covered.
 
@@ -38,7 +43,7 @@ The offers for businesses are not covered.
 1. Open **Integrations → Energy Monitoring → Contracts** and create a contract for your meter.
 2. Pick the "ÉS" template matching your bill.
 3. Check the proposed values:
-   - **Monthly subscription**: pre-filled for 6 kVA. The grid
+   - **Monthly subscription**: pre-filled for 6 kVA (9 kVA for EJP). The grid
      by subscribed power is shown under the field: type the amount of yours.
    - **Off-peak hours**: those of your meter, set by Strasbourg Électricité Réseaux (8 hours a day,
      often 10 pm to 6 am). They are on your bill.
@@ -62,9 +67,83 @@ The integration publishes these holidays to the `holidays-fr` calendar of Gladys
 integration already provides this calendar, it keeps it and the ÉS templates read its values. Check
 then that it does not count the Alsace-Moselle holidays.
 
+## The EJP option
+
+With the EJP option of the regulated tariff (no longer offered to new customers), the kWh costs more on
+the 22 EJP days ÉS picks between 1 November and 31 March, from 7:00 to 1:00 the next day: the "mobile
+peak". The rest of the time, normal hours apply. ÉS has its own EJP calendar, not EDF's.
+
+**The EJP days.** The integration reads them from [ejp.es.fr](https://ejp.es.fr/). During the season, ÉS
+announces there every day, from 16:00, whether the next day is an EJP day. The integration checks every
+hour during the season, every 10 minutes from 16:00 while the next day is not announced, and once a day
+the rest of the year.
+
+**Your past costs.** Gladys can recalculate your EJP costs of the past seasons. Create one EJP contract
+per price period, with:
+
+- its start date;
+- its end date, the day before the next contract (leave it empty for the current contract): Gladys
+  refuses two contracts that overlap on the same meter;
+- the prices of that period (they are on your bills; the regulated tariff usually changes on 1 February
+  and 1 August).
+
+The integration then publishes the EJP days from the start of your oldest EJP contract, and Gladys
+recalculates the costs. Limits: ejp.es.fr goes back to 2021, Gladys does not accept days older than 5
+years and only recalculates the consumption it has recorded.
+
+**The signal of your meter.** ÉS bills the signal your meter receives: if it does not arrive, the day
+counts as normal. If this signal reaches Gladys (a Shelly-type module on the EJP contact, for instance),
+a scene can declare the day with the **"Declare an EJP day"** action of the integration:
+
+1. Trigger: your module switches to 1.
+2. Action: "Declare an EJP day", day "Today", type "EJP day".
+
+The declared day wins over ejp.es.fr, both ways: declare "Normal day" for a day announced EJP whose
+signal did not arrive. "Today" is the EJP day in progress or the one starting at 7:00 today (before 1:00
+in the morning, it is still the one of the day before). The costs are recalculated.
+
+In the configuration of the integration, **"Read the EJP days from ejp.es.fr"** is on by default. Off,
+only your scenes declare the days; those already known stay.
+
+**Preparing the load shedding.** The **"EJP day announced"** trigger starts a scene as soon as ejp.es.fr
+announces an EJP day, usually the day before around 16:00, once per day. The scene can read the date, "it
+is tomorrow", the number of EJP days of the season and the days left. At the start (7:00) and the end
+(1:00) of the mobile peak, the Gladys trigger "When the current price or tier of an energy contract
+changes" takes over.
+
+**The widget.** Add the **"ÉS EJP option"** widget to a dashboard. It shows:
+
+- the current price of your EJP contract, in red during the mobile peak;
+- the EJP days left in the season and the normal days left until 31 March;
+- the period in progress ("Normal hours" or "Mobile peak until 1:00"), today and tomorrow ("Not known
+  yet" until ÉS has published it, usually from 16:00).
+
+Today, yesterday and tomorrow are read back from the `es-ejp-days` calendar of Gladys: the widget shows
+the days Gladys bills. The counts of the season come from ÉS, for the whole season. Once the 22 EJP days
+are over, the widget says so: "No more worries: the 22 EJP days of the season are over!". Off season
+(April to October), it only shows the price and the period.
+
+If you turned ejp.es.fr off, the widget only knows the days your scenes declare: in the season, a day not declared stays "Not known yet", even though it is billed in normal hours. For it to show "Normal day", a scene can declare it with the type "Normal day".
+
+**The prices and the new grids.** They are pre-filled with the ÉS grid in force. The regulated tariff
+usually changes on 1 February and 1 August. Once a day, the integration checks whether ÉS put a new grid
+online on the Documentation page of its website, without downloading the file as long as it has not
+changed. If so:
+
+- the widget shows "New grid of …", with the **"See the grid"** button;
+- the **"New ÉS price grid"** trigger starts a scene, once per grid: to send you a notification, for
+  instance. The scene can read the date the grid was put online and its address.
+
+Then give your EJP contract an end date, the day before the change, and create a new EJP contract from
+the date of the change, with the new prices. The alert of the widget goes away by itself as soon as a new
+EJP contract appears or the prices of an EJP contract change. The grid also holds the Base option: if it
+changes nothing for you, click **"Done"**. If the ÉS website does not answer, the integration tries again
+the next day; the error is noted once in the **Logs** tab of the integration.
+
 ## Price sources
 
 - Green offers: ÉS grids of 1 November 2026 (INF-1186 and INF-1192).
+- EJP option: ÉS grid of the regulated tariff, options being phased out, in force on 1 August 2026.
 
 The grids in force are published on [particuliers.es.fr](https://particuliers.es.fr/electricite-gaz/electricite/choisir-la-bonne-offre-delectricite).
 

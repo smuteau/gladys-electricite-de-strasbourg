@@ -1,16 +1,20 @@
 # Électricité de Strasbourg
 
 Les offres vertes à prix fixe d'ÉS (Électricité de Strasbourg) pour le suivi de l'énergie de Gladys : Base,
-Heures Creuses et les options Week-end, avec ou sans l'option 100 % régionale.
+Heures Creuses et les options Week-end, avec ou sans l'option 100 % régionale. Et l'option EJP du tarif
+réglementé, avec les jours EJP d'ÉS.
 
 ## Ce que fait l'intégration
 
-Elle ajoute huit modèles de contrat à l'assistant de création de contrat de Gladys, et fournit à Gladys
-les jours fériés nationaux, dont les options Week-end ont besoin. Gladys calcule ensuite le coût de votre
-consommation tout seul, à partir du compteur que vous suivez déjà (Linky, TIC, pince ampèremétrique…).
+Elle ajoute neuf modèles de contrat à l'assistant de création de contrat de Gladys, et fournit à Gladys
+les jours fériés nationaux, dont les options Week-end ont besoin, et les jours EJP d'ÉS, dont l'option EJP
+a besoin. Gladys calcule ensuite le coût de votre consommation tout seul, à partir du compteur que vous
+suivez déjà (Linky, TIC, pince ampèremétrique…).
 
-L'intégration ne se connecte à rien : ni à votre Espace client ÉS, ni à Internet. Il n'y a aucun
-identifiant à saisir.
+L'intégration ne se connecte pas à votre Espace client ÉS et il n'y a aucun identifiant à saisir. Elle ne
+va sur Internet que pour l'option EJP, et seulement si vous avez un contrat EJP : elle lit les jours EJP
+sur le site public [ejp.es.fr](https://ejp.es.fr/) et regarde une fois par jour sur
+[es.fr](https://particuliers.es.fr/documentation) si ÉS a publié une nouvelle grille tarifaire EJP.
 
 ## Les contrats proposés
 
@@ -24,13 +28,15 @@ identifiant à saisir.
 | ÉS Offre verte 100 % régionale 1 an – Heures Creuses            | Offre électricité verte 100 % régionale                  | Ceux de votre contrat |
 | ÉS Offre verte 100 % régionale 1 an – Week-end                  | Offre 100 % régionale, option Week-end Base              | Ceux de votre contrat |
 | ÉS Offre verte 100 % régionale 1 an – Week-end + Heures Creuses | Offre 100 % régionale, option Week-end et Heures Creuses | Ceux de votre contrat |
+| ÉS Tarif réglementé – EJP                                       | Tarif réglementé, option EJP                             | Grille en vigueur     |
 
 Le nom de votre contrat et son option figurent au recto de votre facture ÉS, rubrique « option
 tarifaire ».
 
-**Vous êtes au Tarif Bleu (tarif réglementé) ?** Il n'est pas dans cette intégration : choisissez les
-modèles « Électricité de Strasbourg » du catalogue communautaire de Gladys, dans le même assistant. Ils
-existent pour chaque puissance, avec l'historique des prix.
+**Vous êtes au Tarif Bleu (tarif réglementé) en Base, Heures Creuses ou Tempo ?** Ces options ne sont
+pas dans cette intégration : choisissez les modèles « Électricité de Strasbourg » du catalogue
+communautaire de Gladys, dans le même assistant. Ils existent pour chaque puissance, avec l'historique
+des prix. Seule l'option EJP est ici, parce que le catalogue ne peut pas fournir les jours EJP.
 
 Les offres réservées aux professionnels ne sont pas couvertes.
 
@@ -39,7 +45,7 @@ Les offres réservées aux professionnels ne sont pas couvertes.
 1. Ouvrez **Intégrations → Suivi de l'énergie → Contrats** et créez un contrat pour votre compteur.
 2. Choisissez le modèle « ÉS » qui correspond à votre facture.
 3. Vérifiez les valeurs proposées :
-   - **Abonnement mensuel** : il est pré-rempli pour 6 kVA. La
+   - **Abonnement mensuel** : il est pré-rempli pour 6 kVA (9 kVA pour l'EJP). La
      grille par puissance est rappelée sous le champ : saisissez le montant de la vôtre.
    - **Heures creuses** : celles de votre compteur, fixées par Strasbourg Électricité Réseaux (8 heures
      par jour, souvent de 22 h à 6 h). Elles sont sur votre facture.
@@ -63,9 +69,86 @@ L'intégration publie ces jours fériés dans le calendrier `holidays-fr` de Gla
 intégration fournit déjà ce calendrier, c'est elle qui le garde et les modèles ÉS lisent ses valeurs.
 Vérifiez alors qu'elle ne compte pas les jours fériés d'Alsace-Moselle.
 
+## L'option EJP
+
+Avec l'option EJP du tarif réglementé (plus proposée à la souscription), le kWh coûte plus cher pendant
+les 22 jours EJP qu'ÉS choisit entre le 1er novembre et le 31 mars, de 7 h à 1 h le lendemain : c'est la
+« pointe mobile ». Le reste du temps, ce sont les heures normales. ÉS a son propre calendrier EJP, qui
+n'est pas celui d'EDF.
+
+**Les jours EJP.** L'intégration les lit sur [ejp.es.fr](https://ejp.es.fr/). Pendant la saison, ÉS y
+annonce chaque jour, à partir de 16 h, si le lendemain est un jour EJP. L'intégration vérifie toutes les
+heures pendant la saison, toutes les 10 minutes à partir de 16 h tant que le lendemain n'est pas annoncé,
+et une fois par jour le reste de l'année.
+
+**Vos coûts passés.** Gladys peut recalculer vos coûts EJP des saisons passées. Créez un contrat EJP par
+période de prix, avec :
+
+- sa date de début ;
+- sa date de fin, la veille du contrat suivant (laissez-la vide pour le contrat en cours) : Gladys refuse
+  deux contrats qui se chevauchent sur le même compteur ;
+- les prix de cette période (ils figurent sur vos factures ; le tarif réglementé change en général au 1er
+  février et au 1er août).
+
+L'intégration publie alors les jours EJP depuis le début de votre plus ancien contrat EJP, et Gladys
+recalcule les coûts. Limites : ejp.es.fr remonte à 2021, Gladys n'accepte pas les jours de plus de 5 ans
+et ne recalcule que la consommation qu'il a enregistrée.
+
+**Le signal de votre compteur.** ÉS facture le signal que reçoit votre compteur : s'il n'arrive pas, le
+jour est compté normal. Si ce signal arrive dans Gladys (un module type Shelly sur le contact EJP, par
+exemple), une scène peut déclarer le jour avec l'action **« Déclarer un jour EJP »** de l'intégration :
+
+1. Déclencheur : votre module passe à 1.
+2. Action : « Déclarer un jour EJP », jour « Aujourd'hui », type « Jour EJP ».
+
+Le jour déclaré l'emporte sur ejp.es.fr, dans les deux sens : déclarez « Jour normal » un jour annoncé EJP
+dont le signal n'est pas arrivé. « Aujourd'hui » est le jour EJP en cours ou celui qui commence à 7 h
+aujourd'hui (avant 1 h du matin, c'est encore celui de la veille). Les coûts sont recalculés.
+
+Dans la configuration de l'intégration, **« Lire les jours EJP sur ejp.es.fr »** est activé par défaut.
+Désactivé, seules vos scènes déclarent les jours ; ceux déjà connus restent.
+
+**Préparer l'effacement.** Le déclencheur **« Jour EJP annoncé »** lance une scène dès qu'ejp.es.fr annonce
+un jour EJP, en général la veille vers 16 h, une fois par jour. La scène peut lire la date, « c'est
+demain », le nombre de jours EJP de la saison et les jours restants. Au début (7 h) et à la fin (1 h) de la
+pointe mobile, le déclencheur de Gladys « Quand le prix ou la tranche tarifaire d'un contrat d'énergie
+change » prend le relais.
+
+**Le widget.** Ajoutez le widget **« Option EJP ÉS »** à un tableau de bord. Il affiche :
+
+- le prix actuel de votre contrat EJP, en rouge pendant la pointe mobile ;
+- les jours EJP restants dans la saison et les jours normaux restants jusqu'au 31 mars ;
+- la période en cours (« Heures normales » ou « Pointe mobile jusqu'à 1 h »), aujourd'hui et demain
+  (« Pas encore connu » tant qu'ÉS ne l'a pas publié, en général à partir de 16 h).
+
+Aujourd'hui, hier et demain sont relus dans le calendrier `es-ejp-days` de Gladys : le widget montre les
+jours que Gladys facture. Les compteurs de la saison viennent d'ÉS, saison entière. Une fois les 22 jours
+EJP passés, le widget l'annonce : « Plus d'inquiétude : les 22 jours EJP de la saison sont passés ! ».
+Hors saison (d'avril à octobre), il n'affiche que le prix et la période.
+
+Si vous avez désactivé ejp.es.fr, le widget ne connaît que les jours déclarés par vos scènes : pendant la saison, un jour non déclaré reste « Pas encore connu », même s'il est bien facturé en heures normales. Pour qu'il s'affiche « Jour normal », une scène peut le déclarer avec le type « Jour normal ».
+
+**Les prix et les nouvelles grilles.** Ils sont pré-remplis avec la grille ÉS en vigueur. Le tarif
+réglementé change en général au 1er février et au 1er août. Une fois par jour, l'intégration regarde si ÉS
+a mis en ligne une nouvelle grille sur la page Documentation de son site, sans télécharger le fichier tant
+qu'il n'a pas changé. Si c'est le cas :
+
+- le widget affiche « Nouvelle grille du … », avec le bouton **« Voir la grille »** ;
+- le déclencheur **« Nouvelle grille tarifaire ÉS »** lance une scène, une fois par grille : pour vous
+  envoyer une notification, par exemple. La scène peut lire la date de mise en ligne et l'adresse de la
+  grille.
+
+Donnez alors une date de fin à votre contrat EJP, la veille du changement, et créez un nouveau contrat
+EJP à la date du changement, avec les nouveaux prix. L'alerte du widget disparaît d'elle-même dès qu'un
+nouveau contrat EJP apparaît ou que les prix d'un contrat EJP changent. La grille contient aussi l'option
+Base : si elle ne change rien pour vous, cliquez sur **« C'est fait »**. Si le site d'ÉS ne répond pas,
+l'intégration réessaie le lendemain ; l'erreur est notée une fois dans l'onglet **Journaux** de
+l'intégration.
+
 ## Sources des prix
 
 - Offres vertes : grilles ÉS du 1er novembre 2026 (INF-1186 et INF-1192).
+- Option EJP : grille ÉS du tarif réglementé, options en extinction, en vigueur au 1er août 2026.
 
 Les grilles en vigueur sont publiées sur [particuliers.es.fr](https://particuliers.es.fr/electricite-gaz/electricite/choisir-la-bonne-offre-delectricite).
 
