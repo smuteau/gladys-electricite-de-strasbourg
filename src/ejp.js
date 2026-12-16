@@ -342,17 +342,9 @@ export class EjpCalendar {
    * them, they are published again.
    */
   async checkNearDays(today) {
-    const entries = await this.gladys.getEnergyCalendar(EJP_CALENDAR.key, {
-      from: new Date(Date.parse(`${addDays(today, -NEAR_DAYS - 1)}T00:00:00Z`)).toISOString(),
-      to: new Date(Date.parse(`${addDays(today, NEAR_DAYS + 1)}T23:59:59Z`)).toISOString(),
-    });
-    const inGladys = new Map(
-      (Array.isArray(entries) ? entries : [])
-        .filter((entry) => entry?.starts_at && VALUES.has(entry.value))
-        .map((entry) => [
-          localParts(Date.parse(entry.starts_at), EJP_CALENDAR.timezone).date,
-          entry.value,
-        ]),
+    const inGladys = await this.readGladysDays(
+      addDays(today, -NEAR_DAYS - 1),
+      addDays(today, NEAR_DAYS + 1),
     );
     for (const [date, value] of [...this.published]) {
       if (
@@ -363,6 +355,22 @@ export class EjpCalendar {
         this.published.delete(date);
       }
     }
+  }
+
+  /** The days `es-ejp-days` holds in Gladys between two local dates: Map date → value. */
+  async readGladysDays(from, to) {
+    const entries = await this.gladys.getEnergyCalendar(EJP_CALENDAR.key, {
+      from: new Date(Date.parse(`${from}T00:00:00Z`)).toISOString(),
+      to: new Date(Date.parse(`${to}T23:59:59Z`)).toISOString(),
+    });
+    return new Map(
+      (Array.isArray(entries) ? entries : [])
+        .filter((entry) => entry?.starts_at && VALUES.has(entry.value))
+        .map((entry) => [
+          localParts(Date.parse(entry.starts_at), EJP_CALENDAR.timezone).date,
+          entry.value,
+        ]),
+    );
   }
 
   /** Fires « Jour EJP annoncé » once for today and tomorrow, when ejp.es.fr makes them EJP days. */

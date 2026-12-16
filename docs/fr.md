@@ -121,6 +121,9 @@ change » prend le relais.
 - la période en cours (« Heures normales » ou « Pointe mobile jusqu'à 1 h »), aujourd'hui et demain
   (« Pas encore connu » tant qu'ÉS ne l'a pas publié, en général à partir de 16 h).
 
+Aujourd'hui, hier et demain sont relus dans le calendrier `es-ejp-days` de Gladys : le widget montre les
+jours que Gladys facture. Les compteurs de la saison viennent d'ÉS, saison entière. Une fois les 22 jours
+EJP passés, le widget l'annonce : « Plus d'inquiétude : les 22 jours EJP de la saison sont passés ! ».
 Hors saison (d'avril à octobre), il n'affiche que le prix et la période.
 
 **Les prix et les nouvelles grilles.** Ils sont pré-remplis avec la grille ÉS en vigueur. Le tarif

@@ -1,13 +1,22 @@
 // -----------------------------------------------------------------------------
 // The « Option EJP ÉS » dashboard widget: the period and the price in force,
 // today and tomorrow, the EJP and normal days left in the season, and the
-// alert of a new ÉS price grid (src/grid.js). The content is built from what
-// the integration already holds: the EJP days (src/ejp.js) and the contracts
-// read every 10 minutes. No network call when a dashboard shows it.
+// alert of a new ÉS price grid (src/grid.js). No network call when a
+// dashboard shows it:
+// - yesterday, today and tomorrow as Gladys bills them: the `es-ejp-days`
+//   calendar read back from Gladys, so the widget shows what the costs use
+//   (what the integration knows when the calendar cannot be read);
+// - the price: the inputs of the contract in force, by the rule of the
+//   template (Gladys gives an integration no current price);
+// - the counts of the season: ejp.es.fr and the scenes, the whole season of
+//   ÉS (the calendar only holds the days from the start of the contracts).
 //
 // Gladys renders it with its generic widget vocabulary, in its own order:
-// caption, tiles, body text, status rows, buttons. Numbers sent as numbers are
-// rounded to 2 decimals by Gladys: the price goes as a text, 5 decimals kept.
+// caption, tiles, body text, status rows, buttons. One tile only, the price:
+// three tiles side by side cut the price and the labels in a dashboard of
+// three columns (seen in the Gladys demo, 16/12/2026); the days left are
+// status rows. Numbers sent as numbers are rounded to 2 decimals by Gladys:
+// the price goes as a text, 5 decimals kept.
 // -----------------------------------------------------------------------------
 
 import {
@@ -46,6 +55,10 @@ const T = {
   season: {
     en: (from, to, count) => `Season ${from}-${to}: ${count} EJP days of ${SEASON_DAYS}`,
     fr: (from, to, count) => `Saison ${from}-${to} : ${count} jours EJP sur ${SEASON_DAYS}`,
+  },
+  over: {
+    en: (count) => `No more worries: the ${count} EJP days of the season are over!`,
+    fr: (count) => `Plus d'inquiétude : les ${count} jours EJP de la saison sont passés !`,
   },
   offSeason: {
     en: 'Off season: the EJP days resume on 1 November.',
@@ -155,9 +168,19 @@ const dayStatus = (value, language) => {
  * @param {boolean} options.ready false until the contracts are read once
  * @param {Array} options.contracts the contracts Gladys serves
  * @param {object} options.ejp the EJP days (EjpCalendar)
+ * @param {Map|null} [options.billed] the days around today in `es-ejp-days`
+ *   (date → value), null when Gladys could not be asked
  * @param {object} options.grid the grid watch (GridWatch)
  */
-export function buildEjpWidget({ now, language = 'en', ready, contracts, ejp, grid }) {
+export function buildEjpWidget({
+  now,
+  language = 'en',
+  ready,
+  contracts,
+  ejp,
+  billed = null,
+  grid,
+}) {
   if (!ready) {
     return {
       ttl_seconds: TTL_MIN_SECONDS,
@@ -176,14 +199,33 @@ export function buildEjpWidget({ now, language = 'en', ready, contracts, ejp, gr
     };
   }
   const tomorrow = addDays(today, 1);
-  const todayValue = ejp.dayOf(today);
-  const tomorrowValue = ejp.dayOf(tomorrow);
-  const period = periodAt(minutes, todayValue, ejp.dayOf(addDays(today, -1)));
   const season = seasonOf(today);
+  const ejpLeft = season ? Math.max(0, SEASON_DAYS - ejp.seasonCount(today)) : null;
+  // The 22 days are over: the days left of the season can only be normal.
+  const over = ejpLeft === 0;
+  const dayOf = (date) => {
+    const known = ejp.dayOf(date);
+    let value = known;
+    if (billed) {
+      // What Gladys bills: an EJP day is in the calendar, a normal one is not.
+      value =
+        billed.get(date) === EJP_VALUE ? EJP_VALUE : known === undefined ? undefined : NORMAL_VALUE;
+    }
+    return value === undefined && over ? NORMAL_VALUE : value;
+  };
+  const todayValue = dayOf(today);
+  const tomorrowValue = dayOf(tomorrow);
+  const period = periodAt(minutes, todayValue, dayOf(addDays(today, -1)));
   const components = [];
 
   // The caption: the season and its count.
-  if (season) {
+  if (over) {
+    components.push({
+      type: 'text',
+      variant: 'caption',
+      text: pick(language, T.over)(SEASON_DAYS),
+    });
+  } else if (season) {
     const count = ejp.seasonCount(today);
     components.push({
       type: 'text',
@@ -194,7 +236,7 @@ export function buildEjpWidget({ now, language = 'en', ready, contracts, ejp, gr
     components.push({ type: 'text', variant: 'caption', text: pick(language, T.offSeason) });
   }
 
-  // The tiles: the price in force, then the days left in the season.
+  // The tile: the price in force.
   const price =
     period === 'peak' ? contract.inputs?.mobile_peak_price : contract.inputs?.normal_price;
   if (Number.isFinite(price)) {
@@ -205,19 +247,6 @@ export function buildEjpWidget({ now, language = 'en', ready, contracts, ejp, gr
       unit: '€/kWh',
       ...(period === 'peak' ? { color: 'danger' } : {}),
     });
-  }
-  if (season) {
-    const ejpLeft = Math.max(0, SEASON_DAYS - ejp.seasonCount(today));
-    const daysLeft = Math.round((Date.parse(season.to) - Date.parse(today)) / DAY_MS);
-    components.push(
-      { type: 'value', label: pick(language, T.ejpLeft), value: ejpLeft, color: 'danger' },
-      {
-        type: 'value',
-        label: pick(language, T.normalLeft),
-        value: Math.max(0, daysLeft - ejpLeft),
-        color: 'success',
-      },
-    );
   }
 
   // The new grid: a body text, a status row, the link and the button.
@@ -236,6 +265,18 @@ export function buildEjpWidget({ now, language = 'en', ready, contracts, ejp, gr
     { label: pick(language, T.today), ...dayStatus(todayValue, language) },
     { label: pick(language, T.tomorrow), ...dayStatus(tomorrowValue, language) },
   ];
+  if (season) {
+    // The days left in the season, after today.
+    const daysLeft = Math.round((Date.parse(season.to) - Date.parse(today)) / DAY_MS);
+    items.push(
+      { label: pick(language, T.ejpLeft), value: ejpLeft, color: 'danger' },
+      {
+        label: pick(language, T.normalLeft),
+        value: Math.max(0, daysLeft - ejpLeft),
+        color: 'success',
+      },
+    );
+  }
   if (alert) {
     const date = alert.published_on ? formatDate(alert.published_on, language) : null;
     items.push({

@@ -11,7 +11,8 @@ Manifest `type: "provider"`: no device, no meter reading. It declares nine energ
 Gladys core prices everything. The only network access is for the EJP option, and only while a contract
 of the EJP template exists: ejp.es.fr for the EJP days, and once a day the Documentation page of
 particuliers.es.fr plus a HEAD (ETag) of the EJP price grid, for a new grid. It also serves one dashboard
-widget, « Option EJP ÉS », built from what it holds (no network call when a dashboard shows it).
+widget, « Option EJP ÉS »: yesterday, today and tomorrow read back from `es-ejp-days` in Gladys, the
+rest from what it holds (no call to ÉS when a dashboard shows it).
 
 ## Commands
 

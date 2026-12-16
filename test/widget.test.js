@@ -48,14 +48,14 @@ test('16/12/2026 at 10:00: normal hours, 13 EJP days and 92 normal days left', a
     components: [
       { type: 'text', variant: 'caption', text: 'Saison 2026-2027 : 9 jours EJP sur 22' },
       { type: 'value', label: 'Prix actuel', value: '0,17894', unit: '€/kWh' },
-      { type: 'value', label: 'Jours EJP restants', value: 13, color: 'danger' },
-      { type: 'value', label: 'Jours normaux restants', value: 92, color: 'success' },
       {
         type: 'status',
         items: [
           { label: 'En ce moment', value: 'Heures normales', color: 'success' },
           { label: "Aujourd'hui", value: 'Jour normal', color: 'success' },
           { label: 'Demain', value: 'Pas encore connu', color: 'neutral' },
+          { label: 'Jours EJP restants', value: 13, color: 'danger' },
+          { label: 'Jours normaux restants', value: 92, color: 'success' },
         ],
       },
     ],
@@ -76,6 +76,8 @@ test('an EJP day: the mobile peak from 7:00 to 1:00 the day after, at its price'
     'En ce moment': "Pointe mobile jusqu'à 1 h",
     "Aujourd'hui": 'Jour EJP',
     Demain: 'Jour normal',
+    'Jours EJP restants': 13,
+    'Jours normaux restants': 100,
   });
   // 0:30: still the peak of the day before; 2:30: normal hours.
   assert.equal(
@@ -146,6 +148,8 @@ test('in English, with the English number format', async () => {
     Now: 'Normal hours',
     Today: 'Normal day',
     Tomorrow: 'Not known yet',
+    'EJP days left': 13,
+    'Normal days left': 92,
   });
 });
 
@@ -182,4 +186,68 @@ test('Gladys reloads the widget when a day changes, not at every sync', async ()
   await world.gladys.fake.sceneAction('declare_ejp_day', { day: 'tomorrow', value: 'ejp' });
   assert.equal(refreshes(), first + 1);
   assert.equal(status(await widgetAt(world, '2026-12-16T09:20:00Z')).Demain, 'Jour EJP');
+});
+
+test('today and tomorrow are read back from es-ejp-days: the widget shows what Gladys bills', async () => {
+  const world = await ejpWorld('2026-12-08T07:30:00Z');
+  assert.equal(status(await widgetAt(world, '2026-12-08T07:30:00Z'))["Aujourd'hui"], 'Jour EJP');
+
+  // Gladys lost the day (not sent yet): normal day, normal price.
+  const calendar = world.gladys.fake.energyCalendars['es-ejp-days'];
+  world.gladys.fake.energyCalendars['es-ejp-days'] = calendar.filter(
+    (entry) => !entry.starts_at.startsWith('2026-12-08'),
+  );
+  const lost = await widgetAt(world, '2026-12-08T07:30:00Z');
+  assert.equal(status(lost)["Aujourd'hui"], 'Jour normal');
+  assert.equal(status(lost)['En ce moment'], 'Heures normales');
+  assert.equal(lost.components[1].value, '0,17894');
+  // The count of the season stays the one of ÉS.
+  assert.equal(lost.components[0].text, 'Saison 2026-2027 : 9 jours EJP sur 22');
+
+  // Gladys cannot be asked: what the integration knows.
+  world.gladys.getEnergyCalendar = async () => {
+    throw new Error('Gladys is restarting');
+  };
+  assert.equal(status(await widgetAt(world, '2026-12-08T07:30:00Z'))["Aujourd'hui"], 'Jour EJP');
+});
+
+test('the 22 EJP days are over: a message, and the next days can only be normal', async () => {
+  const days2027 = [
+    '2027-01-05',
+    '2027-01-06',
+    '2027-01-07',
+    '2027-01-08',
+    '2027-01-11',
+    '2027-01-12',
+    '2027-01-13',
+    '2027-02-08',
+    '2027-02-09',
+    '2027-03-01',
+    '2027-03-02',
+    '2027-03-03',
+    '2027-03-04',
+  ];
+  const world = await createWorld({
+    ejpApi: createEjpApi({
+      2026: { ejp: SEASON },
+      2027: { ejp: days2027, knownUntil: '2027-03-10' },
+    }),
+    contracts: [ejpContract()],
+    at: '2027-03-10T15:30:00Z', // 16:30 in Paris, tomorrow not published yet
+  });
+  const content = await widgetAt(world, '2027-03-10T15:30:00Z');
+  assert.equal(
+    content.components[0].text,
+    "Plus d'inquiétude : les 22 jours EJP de la saison sont passés !",
+  );
+  assert.equal(content.components[1].value, '0,17894');
+  assert.equal(status(content).Demain, 'Jour normal');
+  assert.equal(status(content)['Jours EJP restants'], 0);
+  assert.equal(status(content)['Jours normaux restants'], 21);
+  // Nothing is awaited any more: no reload every 10 minutes.
+  assert.equal(content.ttl_seconds, 3600);
+  assert.equal(
+    (await widgetAt(world, '2027-03-10T15:30:00Z', 'en')).components[0].text,
+    'No more worries: the 22 EJP days of the season are over!',
+  );
 });

@@ -125,14 +125,38 @@ export class ContractService {
     });
   }
 
-  /** The content of the EJP widget, from what is already known (no network). */
-  widget(language) {
+  /**
+   * The content of the EJP widget: the days around today read back from the
+   * `es-ejp-days` calendar of Gladys, the rest from what is known (no network).
+   */
+  async widget(language) {
+    const now = this.now();
+    let billed = null;
+    if (
+      this.ready &&
+      this.contracts.some((contract) => contract?.template_key === EJP_TEMPLATE_KEY)
+    ) {
+      const { date: today } = localParts(now, EJP_CALENDAR.timezone);
+      try {
+        billed = await this.ejp.readGladysDays(addDays(today, -2), addDays(today, 2));
+        this.failures.succeeded(
+          'widget',
+          `The widget reads the ${EJP_CALENDAR.key} calendar again`,
+        );
+      } catch (err) {
+        this.failures.failed(
+          'widget',
+          `Could not read the ${EJP_CALENDAR.key} calendar for the widget, it shows the days the integration knows: ${err?.message ?? err}`,
+        );
+      }
+    }
     return buildEjpWidget({
-      now: this.now(),
+      now,
       language,
       ready: this.ready,
       contracts: this.contracts,
       ejp: this.ejp,
+      billed,
       grid: this.grid,
     });
   }
