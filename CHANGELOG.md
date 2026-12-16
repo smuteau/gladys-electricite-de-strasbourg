@@ -7,6 +7,8 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-16
+
 ### Fixed
 
 - The docs say to end the green-offer contract the day before its yearly renewal: Gladys refuses two
@@ -66,7 +68,8 @@ already created keep working as they are.
 - French national public holidays published to the `holidays-fr` calendar for the Week-end options.
 - User documentation in English, French, German and Spanish.
 
-[Unreleased]: https://github.com/smuteau/gladys-electricite-de-strasbourg/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/smuteau/gladys-electricite-de-strasbourg/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/smuteau/gladys-electricite-de-strasbourg/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/smuteau/gladys-electricite-de-strasbourg/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/smuteau/gladys-electricite-de-strasbourg/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/smuteau/gladys-electricite-de-strasbourg/compare/v0.1.0...v0.2.0
