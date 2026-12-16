@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
-import { LANGUAGES } from '../src/templates.js';
+import { EJP_LANGUAGES, EJP_TEMPLATE_KEY, LANGUAGES } from '../src/templates.js';
 import { createWorld } from './helpers/world.js';
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -28,13 +28,26 @@ function texts(value, path = '') {
   return [];
 }
 
-test('identity: a provider of energy contracts for France, computed locally', () => {
+// The EJP texts: English and French only until the French version is tested
+// (16/12/2026), German and Spanish come after.
+const ejpTemplateIndex = manifest.energy_contracts.templates.findIndex(
+  (entry) => entry.key === EJP_TEMPLATE_KEY,
+);
+const isEjpText = (path) =>
+  /^\.(scene_triggers|scene_actions)\b/.test(path) ||
+  /^\.config_schema\[[12]\]/.test(path) ||
+  path.startsWith(`.energy_contracts.templates[${ejpTemplateIndex}]`);
+const languagesOf = (path) => (isEjpText(path) ? EJP_LANGUAGES : LANGUAGES);
+
+test('identity: a provider of energy contracts for France', () => {
   assert.equal(manifest.name, 'Électricité de Strasbourg');
   assert.equal(manifest.type, 'provider');
   assert.deepEqual(manifest.categories, ['energy']);
   assert.deepEqual(manifest.countries, ['FR']);
-  // Nothing is fetched: the price grids ship with the integration.
-  assert.deepEqual(manifest.transports, ['local']);
+  // The price grids ship with the integration, but the EJP days come from
+  // ejp.es.fr. Not ['local', 'cloud']: Gladys would add its "prefer the local
+  // connection" toggle, meaningless here.
+  assert.deepEqual(manifest.transports, ['cloud']);
   assert.match(manifest.docker_image, /^ghcr\.io\/[a-z0-9-]+\/gladys-electricite-de-strasbourg:/);
   assert.match(manifest.cover_image, /^https:\/\/raw\.githubusercontent\.com\/.+\/cover\.png$/);
 });
@@ -61,8 +74,8 @@ test('every text exists in the four languages, none empty', () => {
   const all = texts(manifest);
   assert.ok(all.length > 50);
   for (const [path, text] of all) {
-    assert.deepEqual(Object.keys(text), LANGUAGES, path);
-    for (const lang of LANGUAGES) {
+    assert.deepEqual(Object.keys(text), languagesOf(path), path);
+    for (const lang of languagesOf(path)) {
       assert.ok(text[lang].trim().length > 0, `${path}.${lang}`);
     }
   }
@@ -78,27 +91,64 @@ test('the catalog description holds 10 to 100 characters per language', () => {
 test('German uses the formal "Sie", never "du", like the French "vous" and the Spanish "usted"', async () => {
   const informal = /\b(du|Du|dein\w*|Dein\w*|dir|dich)\b/;
   for (const [path, text] of texts(manifest)) {
-    assert.doesNotMatch(text.de, informal, path);
+    assert.doesNotMatch(text.de ?? '', informal, path);
   }
   const doc = await readFile(new URL('../docs/de.md', import.meta.url), 'utf8');
   assert.doesNotMatch(doc, informal, 'docs/de.md');
 });
 
-test('the configuration page only explains: no setting, no secret, no action', () => {
+test('the configuration page: an explanation, and the ejp.es.fr toggle on by default', () => {
   assert.deepEqual(
-    manifest.config_schema.map((field) => field.type),
-    ['section'],
+    manifest.config_schema.map((field) => [field.key, field.type]),
+    [
+      ['intro', 'section'],
+      ['ejp', 'section'],
+      ['ejp_online', 'boolean'],
+    ],
   );
-  for (const key of ['actions', 'widgets', 'scene_triggers', 'scene_actions']) {
+  assert.equal(manifest.config_schema[2].default, true);
+  for (const key of ['actions', 'widgets']) {
     assert.equal(manifest[key], undefined, key);
   }
 });
 
-test('the integration registers no handler of its own: nothing to discover, no action', async () => {
+test('the scenes: « Jour EJP annoncé » and « Déclarer un jour EJP », under keys that never change', () => {
+  assert.deepEqual(
+    manifest.scene_triggers.map((trigger) => [
+      trigger.key,
+      (trigger.variables ?? []).map((variable) => variable.key),
+    ]),
+    [['ejp_day_announced', ['date', 'is_tomorrow', 'season_count', 'days_left']]],
+  );
+  assert.deepEqual(
+    manifest.scene_actions.map((action) => [
+      action.key,
+      action.fields.map((field) => [field.key, field.default, field.options.map((o) => o.value)]),
+      action.outputs.map((output) => output.key),
+    ]),
+    [
+      [
+        'declare_ejp_day',
+        [
+          ['day', 'today', ['today', 'tomorrow']],
+          ['value', 'ejp', ['ejp', 'normal']],
+        ],
+        ['date', 'value', 'season_count'],
+      ],
+    ],
+  );
+});
+
+test('the integration registers the scene action and the configuration change, nothing else', async () => {
   const { createFakeGladys } = await import('@gladysassistant/integration-sdk/testing');
   const bare = Object.keys(createFakeGladys({}).handlers ?? {});
   const world = await createWorld({ connect: false });
-  assert.deepEqual(Object.keys(world.gladys.handlers ?? {}), bare);
+  assert.deepEqual(
+    Object.keys(world.gladys.handlers ?? {})
+      .filter((key) => !bare.includes(key))
+      .sort(),
+    ['configUpdated', 'sceneAction:declare_ejp_day'],
+  );
 });
 
 test('the user documentation exists in the four languages, with the same sections', async () => {
@@ -110,7 +160,8 @@ test('the user documentation exists in the four languages, with the same section
     assert.ok(doc.includes('https://www.es.fr/'), `docs/${lang}.md: link to es.fr`);
     sections.push(doc.split('\n').filter((line) => line.startsWith('## ')).length);
   }
-  assert.deepEqual(sections, [6, 6, 6, 6]);
+  // docs/fr.md has the EJP section; the others get it with the translations.
+  assert.deepEqual(sections, [6, 7, 6, 6]);
 });
 
 test('the cover image is a PNG of 150 KB at most', async () => {

@@ -6,19 +6,21 @@
 
 import { createLogger } from '@gladysassistant/integration-sdk';
 import { ContractService } from './service.js';
+import { DECLARE_ACTION } from './ejp.js';
 import { createStore } from './store.js';
 
 const logger = createLogger({ name: 'electricite-de-strasbourg-app' });
 
 /**
  * @param {object} gladys GladysIntegration instance
- * @param {object} [options] test seams: store, now, timers
+ * @param {object} [options] test seams: store, now, fetch, timers
  */
 export function registerHandlers(gladys, options = {}) {
   const service = new ContractService({
     gladys,
     store: options.store ?? createStore(),
     now: options.now,
+    fetch: options.fetch,
     timers: options.timers ?? true,
   });
 
@@ -30,6 +32,13 @@ export function registerHandlers(gladys, options = {}) {
       logger.error('Initialization failed', err);
     }
   });
+
+  // The ejp.es.fr toggle: applied at once (gladys.config is the new one).
+  gladys.onConfigUpdated(async () => {
+    await service.sync();
+  });
+
+  gladys.onSceneAction(DECLARE_ACTION, (fields) => service.declareEjpDay(fields));
 
   return { service, stop: () => service.stop() };
 }

@@ -3,8 +3,8 @@
 	"type": "provider",
 	"name": "Électricité de Strasbourg",
 	"description": {
-		"en": "Électricité de Strasbourg (ÉS) green fixed-price contracts: Base, Off-peak hours and Week-end.",
-		"fr": "Les offres vertes à prix fixe d'Électricité de Strasbourg (ÉS) : Base, Heures Creuses, Week-end.",
+		"en": "ÉS (Électricité de Strasbourg) green fixed-price offers and the regulated EJP option.",
+		"fr": "Offres vertes à prix fixe d'Électricité de Strasbourg (ÉS) et tarif réglementé EJP.",
 		"de": "Ökostrom-Festpreisverträge von Électricité de Strasbourg (ÉS): Base, Nebenzeit, Wochenende.",
 		"es": "Ofertas verdes a precio fijo de Électricité de Strasbourg (ÉS): Base, Horas valle, Week-end."
 	},
@@ -13,17 +13,28 @@
 	"gladys_version": ">=5.3.0",
 	"cover_image": "https://raw.githubusercontent.com/smuteau/gladys-electricite-de-strasbourg/main/cover.png",
 	"categories": ["energy"],
-	"keywords": ["es", "strasbourg", "alsace", "offre verte", "prix fixe", "heures creuses", "week-end"],
+	"keywords": [
+		"es",
+		"strasbourg",
+		"alsace",
+		"offre verte",
+		"prix fixe",
+		"heures creuses",
+		"week-end",
+		"ejp",
+		"pointe mobile",
+		"tarif réglementé"
+	],
 	"countries": ["FR"],
-	"transports": ["local"],
+	"transports": ["cloud"],
 	"config_schema": [
 		{
 			"key": "intro",
 			"type": "section",
 			"label": { "en": "How it works", "fr": "Fonctionnement", "de": "So funktioniert es", "es": "Funcionamiento" },
 			"description": {
-				"en": "Nothing to set here. Open Integrations → Energy Monitoring → Contracts, create a contract and pick an « ÉS » template: green fixed-price offer or its 100% regional variant, with the Base, Off-peak hours or Week-end option. Gladys prices your consumption; this integration provides the templates and the French public holidays. The regulated Tarif Bleu is in the community catalogue of Gladys.",
-				"fr": "Rien à régler ici. Ouvrez Intégrations → Suivi de l'énergie → Contrats, créez un contrat et choisissez un modèle « ÉS » : offre verte à prix fixe ou sa variante 100 % régionale, en option Base, Heures Creuses ou Week-end. Gladys calcule le coût ; cette intégration fournit les modèles et les jours fériés. Le Tarif Bleu réglementé se trouve dans le catalogue communautaire de Gladys.",
+				"en": "Open Integrations → Energy Monitoring → Contracts, create a contract and pick an « ÉS » template: green fixed-price offer or its 100% regional variant, with the Base, Off-peak hours or Week-end option, or the EJP option of the regulated tariff. Gladys prices your consumption; this integration provides the templates, the French public holidays and the EJP days. The other options of the regulated Tarif Bleu are in the community catalogue of Gladys.",
+				"fr": "Ouvrez Intégrations → Suivi de l'énergie → Contrats, créez un contrat et choisissez un modèle « ÉS » : offre verte à prix fixe ou sa variante 100 % régionale, en option Base, Heures Creuses ou Week-end, ou l'option EJP du tarif réglementé. Gladys calcule le coût ; cette intégration fournit les modèles, les jours fériés et les jours EJP. Les autres options du Tarif Bleu réglementé se trouvent dans le catalogue communautaire de Gladys.",
 				"de": "Hier gibt es nichts einzustellen. Öffnen Sie Integrationen → Energieüberwachung → Verträge, legen Sie einen Vertrag an und wählen Sie eine „ÉS“-Vorlage: Ökostrom-Festpreisangebot oder seine 100 % regionale Variante, mit der Option Base, Nebenzeit oder Week-end. Gladys berechnet die Kosten; diese Integration liefert die Vorlagen und die Feiertage. Der regulierte Tarif Bleu steht im Community-Katalog von Gladys.",
 				"es": "Nada que configurar aquí. Abra Integraciones → Supervisión de energía → Contratos, cree un contrato y elija una plantilla «ÉS»: oferta verde a precio fijo o su variante 100 % regional, con la opción Base, Horas valle o Week-end. Gladys calcula el coste; esta integración aporta las plantillas y los festivos. El Tarif Bleu regulado está en el catálogo comunitario de Gladys."
 			},
@@ -41,6 +52,82 @@
 						"es": "Ofertas de electricidad ÉS"
 					}
 				}
+			]
+		},
+		{
+			"key": "ejp",
+			"type": "section",
+			"label": { "en": "EJP days", "fr": "Jours EJP" },
+			"description": {
+				"en": "Only for a contract of the « ÉS Regulated tariff – EJP » template. The EJP days of ÉS are read from ejp.es.fr: the day after is published the day before from 16:00. If your meter's EJP signal reaches Gladys (a module on its contact), a scene can declare the day with the « Declare an EJP day » action: the declared day wins over ejp.es.fr. Turn ejp.es.fr off and the scenes are the only source; the days already known stay.",
+				"fr": "Seulement pour un contrat du modèle « ÉS Tarif réglementé – EJP ». Les jours EJP d'ÉS sont lus sur ejp.es.fr : le lendemain est publié la veille à partir de 16 h. Si le signal EJP de votre compteur arrive dans Gladys (un module sur son contact), une scène peut déclarer le jour avec l'action « Déclarer un jour EJP » : le jour déclaré l'emporte sur ejp.es.fr. Sans ejp.es.fr, les scènes sont la seule source ; les jours déjà connus restent."
+			},
+			"links": [{ "url": "https://ejp.es.fr/", "label": { "en": "ÉS EJP calendar", "fr": "Calendrier EJP d'ÉS" } }]
+		},
+		{
+			"key": "ejp_online",
+			"type": "boolean",
+			"label": { "en": "Read the EJP days from ejp.es.fr", "fr": "Lire les jours EJP sur ejp.es.fr" },
+			"default": true
+		}
+	],
+	"scene_triggers": [
+		{
+			"key": "ejp_day_announced",
+			"label": { "en": "EJP day announced", "fr": "Jour EJP annoncé" },
+			"description": {
+				"en": "ejp.es.fr announces an EJP day of ÉS, usually the day before from 16:00. Once per day.",
+				"fr": "ejp.es.fr annonce un jour EJP d'ÉS, en général la veille à partir de 16 h. Une fois par jour."
+			},
+			"variables": [
+				{ "key": "date", "type": "string", "label": { "en": "Date (YYYY-MM-DD)", "fr": "Date (AAAA-MM-JJ)" } },
+				{ "key": "is_tomorrow", "type": "boolean", "label": { "en": "It is tomorrow", "fr": "C'est demain" } },
+				{
+					"key": "season_count",
+					"type": "number",
+					"label": { "en": "EJP days this season, this one included", "fr": "Jours EJP de la saison, celui-ci compris" }
+				},
+				{ "key": "days_left", "type": "number", "label": { "en": "EJP days left this season", "fr": "Jours EJP restants dans la saison" } }
+			]
+		}
+	],
+	"scene_actions": [
+		{
+			"key": "declare_ejp_day",
+			"label": { "en": "Declare an EJP day", "fr": "Déclarer un jour EJP" },
+			"description": {
+				"en": "For the EJP signal of your meter: the declared day wins over ejp.es.fr and the costs are recalculated. « Today » is the EJP day in progress or starting at 7:00 today.",
+				"fr": "Pour le signal EJP de votre compteur : le jour déclaré l'emporte sur ejp.es.fr et les coûts sont recalculés. « Aujourd'hui » est le jour EJP en cours ou celui qui commence à 7 h aujourd'hui."
+			},
+			"timeout_seconds": 15,
+			"fields": [
+				{
+					"key": "day",
+					"type": "select",
+					"label": { "en": "Day", "fr": "Jour" },
+					"required": true,
+					"default": "today",
+					"options": [
+						{ "value": "today", "label": { "en": "Today", "fr": "Aujourd'hui" } },
+						{ "value": "tomorrow", "label": { "en": "Tomorrow", "fr": "Demain" } }
+					]
+				},
+				{
+					"key": "value",
+					"type": "select",
+					"label": { "en": "Type of day", "fr": "Type de jour" },
+					"required": true,
+					"default": "ejp",
+					"options": [
+						{ "value": "ejp", "label": { "en": "EJP day", "fr": "Jour EJP" } },
+						{ "value": "normal", "label": { "en": "Normal day", "fr": "Jour normal" } }
+					]
+				}
+			],
+			"outputs": [
+				{ "key": "date", "type": "string", "label": { "en": "Date (YYYY-MM-DD)", "fr": "Date (AAAA-MM-JJ)" } },
+				{ "key": "value", "type": "string", "label": { "en": "Type of day (ejp or normal)", "fr": "Type de jour (ejp ou normal)" } },
+				{ "key": "season_count", "type": "number", "label": { "en": "EJP days this season", "fr": "Jours EJP de la saison" } }
 			]
 		}
 	],
@@ -951,8 +1038,85 @@
 						}
 					]
 				}
+			},
+			{
+				"key": "es-ejp",
+				"name": { "en": "ÉS Regulated tariff – EJP", "fr": "ÉS Tarif réglementé – EJP" },
+				"description": {
+					"en": "Regulated tariff of ÉS, EJP option (no longer offered to new customers): a higher kWh price from 7:00 to 1:00 the next day on the 22 EJP days ÉS picks between 1 November and 31 March, normal hours the rest of the year. The EJP days are read from ejp.es.fr or declared by a scene. Pre-filled with the grid of 2026-08-01: update the prices when the regulated tariff changes.",
+					"fr": "Tarif réglementé ÉS, option EJP (plus proposée à la souscription) : prix du kWh plus élevé de 7 h à 1 h le lendemain pendant les 22 jours EJP qu'ÉS choisit entre le 1er novembre et le 31 mars, heures normales le reste de l'année. Les jours EJP sont lus sur ejp.es.fr ou déclarés par une scène. Pré-rempli avec la grille du 01/08/2026 : mettez les prix à jour quand le tarif réglementé change."
+				},
+				"country": "FR",
+				"currency": "EUR",
+				"timezone": "Europe/Paris",
+				"pricing_mode": "rules",
+				"version": "2026-08-01",
+				"calendars": ["es-ejp-days"],
+				"inputs": [
+					{
+						"key": "normal_price",
+						"type": "number",
+						"unit": "EUR/kWh",
+						"label": { "en": "Normal hours kWh price", "fr": "Prix du kWh en heures normales" },
+						"description": {
+							"en": "Price including taxes. ÉS grid of 2026-08-01: 0.17894.",
+							"fr": "Prix TTC. Grille ÉS du 01/08/2026 : 0,17894."
+						},
+						"default": 0.17894,
+						"required": true
+					},
+					{
+						"key": "mobile_peak_price",
+						"type": "number",
+						"unit": "EUR/kWh",
+						"label": {
+							"en": "Mobile peak kWh price (EJP days, 7:00 to 1:00)",
+							"fr": "Prix du kWh en pointe mobile (jours EJP, 7 h à 1 h)"
+						},
+						"description": {
+							"en": "Price including taxes. ÉS grid of 2026-08-01: 0.43238.",
+							"fr": "Prix TTC. Grille ÉS du 01/08/2026 : 0,43238."
+						},
+						"default": 0.43238,
+						"required": true
+					},
+					{
+						"key": "subscription",
+						"type": "number",
+						"unit": "EUR/month",
+						"label": { "en": "Monthly subscription (by subscribed power)", "fr": "Abonnement mensuel (selon la puissance)" },
+						"description": {
+							"en": "Pre-filled for 9 kVA. ÉS grid of 2026-08-01 in EUR/month including taxes: 9 kVA: 19.66 · 12: 23.32 · 15: 27.03 · 18: 30.64 · 36: 53.14.",
+							"fr": "Pré-rempli pour 9 kVA. Grille ÉS du 01/08/2026 en €/mois TTC : 9 kVA: 19,66 · 12: 23,32 · 15: 27,03 · 18: 30,64 · 36: 53,14."
+						},
+						"default": 19.66,
+						"required": true
+					}
+				],
+				"tariff": {
+					"tariff_version": 1,
+					"calendars": ["es-ejp-days"],
+					"components": [
+						{
+							"key": "energy",
+							"kind": "consumption",
+							"rules": [
+								{
+									"label": "Pointe mobile",
+									"when": { "calendar": { "es-ejp-days": "ejp" }, "time": [["07:00", "01:00"]] },
+									"price": "{{input:mobile_peak_price}}"
+								}
+							],
+							"fallback": { "label": "Heures normales", "price": "{{input:normal_price}}" }
+						},
+						{ "key": "subscription", "kind": "fixed", "amount": "{{input:subscription}}", "per": "month" }
+					]
+				}
 			}
 		],
-		"calendars": [{ "key": "holidays-fr", "granularity": "day", "timezone": "Europe/Paris", "values": ["holiday"] }]
+		"calendars": [
+			{ "key": "holidays-fr", "granularity": "day", "timezone": "Europe/Paris", "values": ["holiday"] },
+			{ "key": "es-ejp-days", "granularity": "day", "timezone": "Europe/Paris", "day_starts_at": "07:00", "values": ["normal", "ejp"] }
+		]
 	}
 }

@@ -7,6 +7,21 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The EJP option of the ÉS regulated tariff (« ÉS Tarif réglementé – EJP »): the mobile peak price from
+  7:00 to 1:00 the next day on the EJP days, normal hours otherwise, prices pre-filled with the grid of
+  1 August 2026.
+- The EJP days of ÉS, read from ejp.es.fr (only while an EJP contract exists) and published to the new
+  `es-ejp-days` calendar, history included from the start of the contract.
+- The « Déclarer un jour EJP » scene action, for the EJP signal of the meter: the declared day wins over
+  ejp.es.fr. The configuration can turn ejp.es.fr off.
+- The « Jour EJP annoncé » scene trigger, when ejp.es.fr announces an EJP day.
+
+### Changed
+
+- The integration now reads ejp.es.fr for the EJP option: the store shows it as « Cloud ».
+
 ## [0.2.1] - 2026-12-07
 
 ### Changed

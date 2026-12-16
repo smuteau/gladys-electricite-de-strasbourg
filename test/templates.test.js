@@ -9,6 +9,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { engine } from './helpers/engine.js';
 import {
+  EJP,
+  EJP_CALENDAR,
+  EJP_LANGUAGES,
+  EJP_TEMPLATE_KEY,
   GREEN,
   HOLIDAY_CALENDAR,
   HOLIDAY_TEMPLATE_KEYS,
@@ -24,6 +28,8 @@ const { templates, calendars } = buildEnergyContracts();
 const template = (key) => templates.find((entry) => entry.key === key);
 const defaults = (entry) =>
   Object.fromEntries(entry.inputs.map((input) => [input.key, input.default]));
+// The EJP texts: English and French only until the French version is tested.
+const languagesOf = (entry) => (entry.key === EJP_TEMPLATE_KEY ? EJP_LANGUAGES : LANGUAGES);
 
 const HOLIDAYS = holidaysBetween('2021-01-01', '2030-12-31').map(({ date }) => ({
   calendar_key: HOLIDAY_CALENDAR.key,
@@ -32,7 +38,10 @@ const HOLIDAYS = holidaysBetween('2021-01-01', '2030-12-31').map(({ date }) => (
 }));
 const lookupOf = (entries) =>
   engine.createCalendarLookup(
-    { [HOLIDAY_CALENDAR.key]: { granularity: 'day', timezone: 'Europe/Paris' } },
+    {
+      [HOLIDAY_CALENDAR.key]: { granularity: 'day', timezone: 'Europe/Paris' },
+      [EJP_CALENDAR.key]: EJP_CALENDAR,
+    },
     entries,
     'Europe/Paris',
   );
@@ -61,7 +70,7 @@ test('the manifest carries the templates generated from src/templates.js (npm ru
   assert.deepEqual(manifest.energy_contracts, buildEnergyContracts());
 });
 
-test('eight templates, one per ÉS green offer and option, under keys that never change', () => {
+test('nine templates, one per ÉS green offer and option and the EJP option, under keys that never change', () => {
   assert.deepEqual(
     templates.map((entry) => entry.key),
     [
@@ -73,6 +82,7 @@ test('eight templates, one per ÉS green offer and option, under keys that never
       'es-verte-regionale-heures-creuses',
       'es-verte-regionale-week-end',
       'es-verte-regionale-week-end-heures-creuses',
+      'es-ejp',
     ],
   );
   assert.ok(templates.length <= 20, 'the core accepts 20 templates per integration');
@@ -82,11 +92,22 @@ test('eight templates, one per ÉS green offer and option, under keys that never
     assert.equal(entry.timezone, 'Europe/Paris');
     assert.equal(entry.pricing_mode, 'rules');
     assert.deepEqual(entry.tariff.calendars ?? [], entry.calendars ?? []);
-    assert.equal(entry.version, GREEN.applicable_from);
+    assert.equal(
+      entry.version,
+      entry.key === EJP_TEMPLATE_KEY ? EJP.applicable_from : GREEN.applicable_from,
+    );
   }
   assert.deepEqual(calendars, [
     { key: 'holidays-fr', granularity: 'day', timezone: 'Europe/Paris', values: ['holiday'] },
+    {
+      key: 'es-ejp-days',
+      granularity: 'day',
+      timezone: 'Europe/Paris',
+      day_starts_at: '07:00',
+      values: ['normal', 'ejp'],
+    },
   ]);
+  assert.ok(calendars.length <= 10, 'the core accepts 10 calendars per integration');
   assert.deepEqual(HOLIDAY_TEMPLATE_KEYS, [
     'es-verte-prix-fixe-week-end',
     'es-verte-prix-fixe-week-end-heures-creuses',
@@ -97,7 +118,7 @@ test('eight templates, one per ÉS green offer and option, under keys that never
 
 test('the names tell the contract and the option apart, in every language', () => {
   for (const lang of LANGUAGES) {
-    const names = templates.map((entry) => entry.name[lang]);
+    const names = templates.filter((entry) => entry.name[lang]).map((entry) => entry.name[lang]);
     assert.equal(new Set(names).size, names.length, `duplicate name in ${lang}`);
     for (const name of names) {
       assert.match(name, /^ÉS .+ – .+$/);
@@ -108,6 +129,7 @@ test('the names tell the contract and the option apart, in every language', () =
     template('es-verte-regionale-week-end-heures-creuses').name.fr,
     'ÉS Offre verte 100 % régionale 1 an – Week-end + Heures Creuses',
   );
+  assert.equal(template('es-ejp').name.fr, 'ÉS Tarif réglementé – EJP');
 });
 
 test('every template passes the validator of the core within its limits', () => {
@@ -124,6 +146,7 @@ test('every template passes the validator of the core within its limits', () => 
 
 test('the texts follow the restricted grammar of the core, in four languages', () => {
   for (const entry of templates) {
+    const languages = languagesOf(entry);
     assert.ok(entry.inputs.length <= 16);
     const keys = new Set();
     for (const input of entry.inputs) {
@@ -133,9 +156,9 @@ test('the texts follow the restricted grammar of the core, in four languages', (
       assert.ok(['number', 'time_intervals'].includes(input.type));
       assert.ok(input.default !== undefined && input.required === true);
       assert.ok((input.unit ?? '').length <= 16);
-      assert.deepEqual(Object.keys(input.label), LANGUAGES);
-      assert.deepEqual(Object.keys(input.description), LANGUAGES);
-      for (const lang of LANGUAGES) {
+      assert.deepEqual(Object.keys(input.label), languages);
+      assert.deepEqual(Object.keys(input.description), languages);
+      for (const lang of languages) {
         assert.ok(input.label[lang].length <= 64, `${entry.key}.${input.key}.label.${lang}`);
         assert.ok(
           input.description[lang].length <= 256,
@@ -143,9 +166,9 @@ test('the texts follow the restricted grammar of the core, in four languages', (
         );
       }
     }
-    assert.deepEqual(Object.keys(entry.name), LANGUAGES);
-    assert.deepEqual(Object.keys(entry.description), LANGUAGES);
-    for (const lang of LANGUAGES) {
+    assert.deepEqual(Object.keys(entry.name), languages);
+    assert.deepEqual(Object.keys(entry.description), languages);
+    for (const lang of languages) {
       assert.ok(entry.name[lang].length <= 64, `${entry.key}.name.${lang}`);
       assert.ok(entry.description[lang].length <= 512, `${entry.key}.description.${lang}`);
     }
@@ -226,6 +249,65 @@ test('the subscription is the grid amount of the default power, the regional opt
     ['subscription', 16.05, 'month'],
     ['regional_option', 2.27, 'month'],
   ]);
+});
+
+test('EJP: the mobile peak from 7:00 to 1:00 the next day on the EJP days of ÉS, normal hours otherwise', () => {
+  const entries = [
+    { calendar_key: EJP_CALENDAR.key, date: '2026-12-07', value: 'ejp' },
+    // a day ejp.es.fr made EJP, then normal again
+    { calendar_key: EJP_CALENDAR.key, date: '2026-12-09', value: 'normal' },
+  ];
+  assert.deepEqual(
+    price(
+      'es-ejp',
+      [
+        '2026-12-07T05:30:00Z', // Monday 06:30, before the EJP day
+        '2026-12-07T06:00:00Z', // Monday 07:00
+        '2026-12-07T22:30:00Z', // Monday 23:30
+        '2026-12-07T23:30:00Z', // Tuesday 00:30, still the EJP day of Monday
+        '2026-12-08T00:00:00Z', // Tuesday 01:00
+        '2026-12-08T10:00:00Z', // Tuesday 11:00, a normal day
+        '2026-12-09T10:00:00Z', // Wednesday 11:00, back to normal
+      ],
+      { entries },
+    ),
+    [
+      { label: 'Heures normales', energy: 0.17894 },
+      { label: 'Pointe mobile', energy: 0.43238 },
+      { label: 'Pointe mobile', energy: 0.43238 },
+      { label: 'Pointe mobile', energy: 0.43238 },
+      { label: 'Heures normales', energy: 0.17894 },
+      { label: 'Heures normales', energy: 0.17894 },
+      { label: 'Heures normales', energy: 0.17894 },
+    ],
+  );
+  // Summer time: 7:00 is 05:00 UTC.
+  assert.deepEqual(
+    prices('es-ejp', ['2026-03-30T04:30:00Z', '2026-03-30T05:00:00Z'], {
+      entries: [{ calendar_key: EJP_CALENDAR.key, date: '2026-03-30', value: 'ejp' }],
+    }),
+    [0.17894, 0.43238],
+  );
+});
+
+test('EJP: the grid of 1 August 2026 by default, 9 kVA, or the prices typed', () => {
+  const entry = template('es-ejp');
+  assert.deepEqual(defaults(entry), {
+    normal_price: 0.17894,
+    mobile_peak_price: 0.43238,
+    subscription: 19.66,
+  });
+  assert.deepEqual(
+    prices('es-ejp', ['2026-12-07T10:00:00Z'], {
+      inputs: { mobile_peak_price: 0.5 },
+      entries: [{ calendar_key: EJP_CALENDAR.key, date: '2026-12-07', value: 'ejp' }],
+    }),
+    [0.5],
+  );
+  assert.match(
+    entry.inputs.find((input) => input.key === 'subscription').description.fr,
+    /9 kVA: 19,66 · 12: 23,32 · 15: 27,03 · 18: 30,64 · 36: 53,14/,
+  );
 });
 
 test('the regulated Tarif Bleu stays in the community catalogue: no template of ours names it', () => {

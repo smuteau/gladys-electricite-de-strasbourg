@@ -6,8 +6,10 @@ Project rules for coding assistants and human contributors.
 
 A Gladys Assistant **external integration** (Node 22+, ESM, no build step, one runtime dependency:
 `@gladysassistant/integration-sdk`) for the electricity contracts of **ÉS (Électricité de Strasbourg)**.
-Manifest `type: "provider"`: no device, no meter reading, no network access. It declares eight energy contract templates (`energy_contracts`, `rules` mode) and feeds the `holidays-fr` tariff calendar. The
-Gladys core prices everything.
+Manifest `type: "provider"`: no device, no meter reading. It declares nine energy contract templates
+(`energy_contracts`, `rules` mode) and feeds two tariff calendars: `holidays-fr` and `es-ejp-days`. The
+Gladys core prices everything. The only network access is ejp.es.fr, for the EJP days, and only while a
+contract of the EJP template exists.
 
 ## Commands
 
@@ -26,19 +28,23 @@ npx github:GladysAssistant/integration-store .   # store admission checks
 ```
 index.js                          SDK wiring only
 src/app.js                        registers the handlers (connected)
-src/templates.js                  the 8 templates, generated from the price grid
+src/templates.js                  the 9 templates, generated from the price grids
 src/tariffs/offres-vertes.json    the grid in force of the green fixed-price offers
+src/tariffs/ejp.json              the grid in force of the EJP option of the regulated tariff
 src/holidays.js, src/calendar.js  French national holidays, published once each to holidays-fr
-src/service.js                    reads the contracts and syncs the calendar every 10 minutes
-src/store.js, src/failures.js     /data/state.json, repeated failures logged once
+src/ejp.js                        EJP days: ejp.es.fr + the scene action, published to es-ejp-days,
+                                  the « Jour EJP annoncé » trigger
+src/service.js                    reads the contracts and syncs the calendars every 10 minutes
+src/store.js, src/failures.js     /data/state.json and /data/ejp.json, repeated failures logged once
 scripts/templates.mjs             `npm run templates`
 test/vendor/gladys-5.2.0/         unmodified pricing engine of Gladys, the tests price with it
 ```
 
 ## Rules
 
-- **Template keys are forever** (`es-verte-prix-fixe-…`, `es-verte-regionale-…`): users' contracts
-  store them. Same for input keys and the `holidays-fr` calendar key.
+- **Template keys are forever** (`es-verte-prix-fixe-…`, `es-verte-regionale-…`, `es-ejp`): users'
+  contracts store them. Same for input keys, the calendar keys (`holidays-fr`, `es-ejp-days`) and the
+  scene keys (`ejp_day_announced`, `declare_ejp_day` and their fields).
 - **The manifest `energy_contracts` field is generated**: change `src/templates.js` or `src/tariffs/`,
   then `npm run templates`. `test/templates.test.js` fails when they drift apart.
 - **No Tarif Bleu here, on purpose** (maintainer's decision, 15/11/2026). The regulated tariff stays in
@@ -46,6 +52,13 @@ test/vendor/gladys-5.2.0/         unmodified pricing engine of Gladys, the tests
   template per subscribed power, so it carries the history of prices AND subscriptions, which an
   integration template cannot (no per-power variant, 20 templates at most). Declaring it here too would
   list it twice in the wizard. A test fails if a template names Tarif Bleu or Tempo.
+- **Except the EJP option** (maintainer's decision, 16/12/2026): it needs the EJP days of ÉS, which only
+  a running integration can publish. One template, prices as inputs pre-filled with the grid in force,
+  no price history (accepted). The EJP days: ejp.es.fr (an undocumented JSON API: a failure is logged
+  once, the known days stay) and the « Déclarer un jour EJP » scene action for the meter's signal, which
+  wins over ejp.es.fr. An EJP day runs 7:00 to 1:00: the calendar day starts at 07:00.
+- **`transports: ["cloud"]`**, not both: with `local` too, Gladys adds its "prefer the local connection"
+  toggle, meaningless here.
 - **Prices are inputs**: the green offers are fixed for a year from each customer's signature, so there
   is no shared price history. The defaults are the grid in force, 6 kVA.
 - **Manifest size**: the store indexer reads 100 KB. The manifest is indented with tabs and laid out by
@@ -55,7 +68,9 @@ test/vendor/gladys-5.2.0/         unmodified pricing engine of Gladys, the tests
   100 % regional option is the same grid plus a monthly amount.
 - Texts exist in English, French, German and Spanish, `docs/{en,fr,de,es}.md` included (same sections,
   ending with the legal notice), always formal: "vous", "Sie", "usted" (maintainer's decision,
-  18/11/2026, a test guards the German). Rule labels are French.
+  18/11/2026, a test guards the German). Rule labels are French. For now the EJP texts exist in English
+  and French only (`EJP_LANGUAGES`, the EJP section in docs/fr.md only): German and Spanish come after
+  the maintainer's French test (16/12/2026), then the exceptions of the tests go.
 - **The cover shows the official ÉS logo**, at the maintainer's request: it belongs to ÉS, the legal
   notice of the docs and of the README says so. Keep both together.
 - Versions belong to the Release workflow; every user-visible change adds a line under
