@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
-import { EJP_LANGUAGES, EJP_TEMPLATE_KEY, LANGUAGES } from '../src/templates.js';
+import { LANGUAGES } from '../src/templates.js';
 import { createWorld } from './helpers/world.js';
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -27,17 +27,6 @@ function texts(value, path = '') {
   }
   return [];
 }
-
-// The EJP texts: English and French only until the French version is tested
-// (16/12/2026), German and Spanish come after.
-const ejpTemplateIndex = manifest.energy_contracts.templates.findIndex(
-  (entry) => entry.key === EJP_TEMPLATE_KEY,
-);
-const isEjpText = (path) =>
-  /^\.(scene_triggers|scene_actions)\b/.test(path) ||
-  /^\.config_schema\[[12]\]/.test(path) ||
-  path.startsWith(`.energy_contracts.templates[${ejpTemplateIndex}]`);
-const languagesOf = (path) => (isEjpText(path) ? EJP_LANGUAGES : LANGUAGES);
 
 test('identity: a provider of energy contracts for France', () => {
   assert.equal(manifest.name, 'Électricité de Strasbourg');
@@ -74,8 +63,8 @@ test('every text exists in the four languages, none empty', () => {
   const all = texts(manifest);
   assert.ok(all.length > 50);
   for (const [path, text] of all) {
-    assert.deepEqual(Object.keys(text), languagesOf(path), path);
-    for (const lang of languagesOf(path)) {
+    assert.deepEqual(Object.keys(text), LANGUAGES, path);
+    for (const lang of LANGUAGES) {
       assert.ok(text[lang].trim().length > 0, `${path}.${lang}`);
     }
   }
@@ -160,8 +149,7 @@ test('the user documentation exists in the four languages, with the same section
     assert.ok(doc.includes('https://www.es.fr/'), `docs/${lang}.md: link to es.fr`);
     sections.push(doc.split('\n').filter((line) => line.startsWith('## ')).length);
   }
-  // docs/fr.md has the EJP section; the others get it with the translations.
-  assert.deepEqual(sections, [6, 7, 6, 6]);
+  assert.deepEqual(sections, [7, 7, 7, 7]);
 });
 
 test('the cover image is a PNG of 150 KB at most', async () => {

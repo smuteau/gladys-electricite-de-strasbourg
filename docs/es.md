@@ -1,16 +1,18 @@
 # Électricité de Strasbourg
 
 Las ofertas verdes a precio fijo de ÉS (Électricité de Strasbourg) para la supervisión de energía de
-Gladys: Base, Horas valle y las opciones Week-end, con o sin la opción 100 % regional.
+Gladys: Base, Horas valle y las opciones Week-end, con o sin la opción 100 % regional. Y la opción EJP de la tarifa regulada, con los días EJP de ÉS.
 
 ## Qué hace la integración
 
 Añade ocho plantillas de contrato al asistente de contratos de Gladys y proporciona a Gladys los
-festivos nacionales franceses que necesitan las opciones Week-end. Después Gladys calcula por sí solo el
+festivos nacionales franceses que necesitan las opciones Week-end, y los días EJP de ÉS que necesita la
+opción EJP. Después Gladys calcula por sí solo el
 coste de su consumo, a partir del contador que ya sigue (Linky, TIC, pinza amperimétrica…).
 
-La integración no se conecta a nada: ni a su área de cliente de ÉS ni a Internet. No hay ninguna
-credencial que introducir.
+La integración no se conecta a su área de cliente de ÉS y no hay ninguna credencial que introducir. Solo
+va a Internet para la opción EJP: lee los días EJP en el sitio público [ejp.es.fr](https://ejp.es.fr/),
+y solo si tiene un contrato EJP.
 
 ## Los contratos
 
@@ -24,13 +26,15 @@ credencial que introducir.
 | ÉS Verde 100 % regional 1 año – Horas valle                 | Offre électricité verte 100 % régionale     | Los de su contrato |
 | ÉS Verde 100 % regional 1 año – Fin de semana               | 100 % régionale, opción Week-end Base       | Los de su contrato |
 | ÉS Verde 100 % regional 1 año – Fin de semana + Horas valle | 100 % régionale, Week-end et Heures Creuses | Los de su contrato |
+| ÉS Tarifa regulada – EJP                                    | Tarif réglementé, option EJP                | Tabla vigente      |
 
 El nombre de su contrato y su opción figuran en el anverso de su factura de ÉS, apartado «option
 tarifaire».
 
-**¿Tiene el Tarif Bleu regulado?** No está en esta integración: elija las plantillas «Électricité de
-Strasbourg» del catálogo comunitario de Gladys, en el mismo asistente. Existen para cada potencia, con
-el historial de precios.
+**¿Tiene el Tarif Bleu regulado en Base, Horas valle o Tempo?** Esas opciones no están en esta
+integración: elija las plantillas «Électricité de Strasbourg» del catálogo comunitario de Gladys, en el
+mismo asistente. Existen para cada potencia, con el historial de precios. Solo la opción EJP está aquí,
+porque el catálogo no puede proporcionar los días EJP.
 
 Las ofertas para profesionales no están cubiertas.
 
@@ -39,7 +43,7 @@ Las ofertas para profesionales no están cubiertas.
 1. Abra **Integraciones → Supervisión de energía → Contratos** y cree un contrato para su contador.
 2. Elija la plantilla «ÉS» que corresponde a su factura.
 3. Revise los valores propuestos:
-   - **Abono mensual**: prerrellenado para 6 kVA. La tabla por
+   - **Abono mensual**: prerrellenado para 6 kVA (9 kVA para la EJP). La tabla por
      potencia se recuerda bajo el campo: introduzca el importe de la suya.
    - **Horas valle**: las de su contador, fijadas por Strasbourg Électricité Réseaux (8 horas al día, a
      menudo de 22 a 6 h). Figuran en su factura.
@@ -63,9 +67,47 @@ La integración publica estos festivos en el calendario `holidays-fr` de Gladys.
 proporciona ese calendario, lo conserva y las plantillas ÉS leen sus valores. Compruebe entonces que no
 cuente los festivos de Alsacia-Mosela.
 
+## La opción EJP
+
+Con la opción EJP de la tarifa regulada (ya no se ofrece a nuevos clientes), el kWh cuesta más durante
+los 22 días EJP que ÉS elige entre el 1 de noviembre y el 31 de marzo, de las 7:00 a la 1:00 del día
+siguiente: es la «punta móvil» («pointe mobile»). El resto del tiempo rigen las horas normales. ÉS tiene
+su propio calendario EJP, que no es el de EDF.
+
+**Los días EJP.** La integración los lee en [ejp.es.fr](https://ejp.es.fr/), que publica el día
+siguiente la víspera a partir de las 16:00: cada hora durante la temporada, cada 10 minutos a partir de
+las 16:00 mientras no se conoce el día siguiente, una vez al día el resto del año. También recupera el
+historial desde la fecha de inicio de su contrato (ejp.es.fr se remonta a 2021, Gladys conserva 5 años):
+los costes ya calculados se corrigen.
+
+**La señal de su contador.** ÉS factura la señal que recibe su contador: si no llega, el día se cuenta
+como normal. Si esa señal llega a Gladys (un módulo tipo Shelly en el contacto EJP, por ejemplo), una
+escena puede declarar el día con la acción **«Declarar un día EJP»** de la integración:
+
+1. Disparador: su módulo pasa a 1.
+2. Acción: «Declarar un día EJP», día «Hoy», tipo «Día EJP».
+
+El día declarado prevalece sobre ejp.es.fr, en ambos sentidos: declare «Día normal» un día anunciado
+como EJP cuya señal no llegó. «Hoy» es el día EJP en curso o el que empieza hoy a las 7:00 (antes de la
+1:00 de la madrugada, sigue siendo el de la víspera). Los costes se recalculan.
+
+En la configuración de la integración, **«Leer los días EJP en ejp.es.fr»** está activado por defecto.
+Desactivado, solo sus escenas declaran los días; los ya conocidos se conservan.
+
+**Preparar el deslastre.** El disparador **«Día EJP anunciado»** inicia una escena en cuanto ejp.es.fr
+anuncia un día EJP, normalmente la víspera hacia las 16:00, una vez al día. La escena puede leer la
+fecha, «es mañana», el número de días EJP de la temporada y los días restantes. Al inicio (7:00) y al
+final (1:00) de la punta móvil, toma el relevo el disparador de Gladys «Cuando cambia el precio o el tramo
+tarifario de un contrato de energía».
+
+**Los precios.** Están prerrellenados con la tabla ÉS vigente. La tarifa regulada suele cambiar el 1 de
+febrero y el 1 de agosto: cree entonces un contrato nuevo en Gladys desde esa fecha, con los nuevos
+precios.
+
 ## Fuentes de los precios
 
 - Ofertas verdes: tablas ÉS del 1 de noviembre de 2026 (INF-1186 e INF-1192).
+- Opción EJP: tabla ÉS de la tarifa regulada, opciones en extinción, vigente el 1 de agosto de 2026.
 
 Las tablas vigentes se publican en [particuliers.es.fr](https://particuliers.es.fr/electricite-gaz/electricite/choisir-la-bonne-offre-delectricite).
 

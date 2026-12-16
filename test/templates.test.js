@@ -11,7 +11,6 @@ import { engine } from './helpers/engine.js';
 import {
   EJP,
   EJP_CALENDAR,
-  EJP_LANGUAGES,
   EJP_TEMPLATE_KEY,
   GREEN,
   HOLIDAY_CALENDAR,
@@ -28,8 +27,6 @@ const { templates, calendars } = buildEnergyContracts();
 const template = (key) => templates.find((entry) => entry.key === key);
 const defaults = (entry) =>
   Object.fromEntries(entry.inputs.map((input) => [input.key, input.default]));
-// The EJP texts: English and French only until the French version is tested.
-const languagesOf = (entry) => (entry.key === EJP_TEMPLATE_KEY ? EJP_LANGUAGES : LANGUAGES);
 
 const HOLIDAYS = holidaysBetween('2021-01-01', '2030-12-31').map(({ date }) => ({
   calendar_key: HOLIDAY_CALENDAR.key,
@@ -146,7 +143,7 @@ test('every template passes the validator of the core within its limits', () => 
 
 test('the texts follow the restricted grammar of the core, in four languages', () => {
   for (const entry of templates) {
-    const languages = languagesOf(entry);
+    const languages = LANGUAGES;
     assert.ok(entry.inputs.length <= 16);
     const keys = new Set();
     for (const input of entry.inputs) {

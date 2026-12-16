@@ -36,12 +36,6 @@ export const EJP = JSON.parse(readFileSync(new URL('./tariffs/ejp.json', import.
 export const TIMEZONE = 'Europe/Paris';
 export const LANGUAGES = ['en', 'fr', 'de', 'es'];
 /**
- * The EJP texts exist in English (required by Gladys) and French only for now:
- * German and Spanish come once the French version is tested (16/12/2026).
- */
-export const EJP_LANGUAGES = ['en', 'fr'];
-
-/**
  * The French national public holidays. `holidays-fr` is the key convention of
  * the Gladys energy contracts spec (`holidays-<country>`): another integration
  * declaring it first owns it, and our templates read its values all the same.
@@ -454,6 +448,8 @@ function ejpPriceInput(key, value, label) {
     description: {
       en: `Price including taxes. ÉS grid of ${grid}: ${kwh(value, false)}.`,
       fr: `Prix TTC. Grille ÉS du ${frDate(grid)} : ${kwh(value, true)}.`,
+      de: `Bruttopreis. ÉS-Tabelle vom ${frDate(grid)}: ${kwh(value, true)}.`,
+      es: `Precio con impuestos. Tabla ÉS del ${frDate(grid)}: ${kwh(value, true)}.`,
     },
     default: value,
     required: true,
@@ -465,10 +461,17 @@ function ejpTemplate() {
   const subscriptions = EJP.subscription_per_month;
   return {
     key: EJP_TEMPLATE_KEY,
-    name: { en: 'ÉS Regulated tariff – EJP', fr: 'ÉS Tarif réglementé – EJP' },
+    name: {
+      en: 'ÉS Regulated tariff – EJP',
+      fr: 'ÉS Tarif réglementé – EJP',
+      de: 'ÉS Regulierter Tarif – EJP',
+      es: 'ÉS Tarifa regulada – EJP',
+    },
     description: {
       en: `Regulated tariff of ÉS, EJP option (no longer offered to new customers): a higher kWh price from 7:00 to 1:00 the next day on the 22 EJP days ÉS picks between 1 November and 31 March, normal hours the rest of the year. The EJP days are read from ejp.es.fr or declared by a scene. Pre-filled with the grid of ${grid}: update the prices when the regulated tariff changes.`,
       fr: `Tarif réglementé ÉS, option EJP (plus proposée à la souscription) : prix du kWh plus élevé de 7 h à 1 h le lendemain pendant les 22 jours EJP qu'ÉS choisit entre le 1er novembre et le 31 mars, heures normales le reste de l'année. Les jours EJP sont lus sur ejp.es.fr ou déclarés par une scène. Pré-rempli avec la grille du ${frDate(grid)} : mettez les prix à jour quand le tarif réglementé change.`,
+      de: `Regulierter Tarif von ÉS, Option EJP (für Neukunden nicht mehr angeboten): höherer kWh-Preis von 7 Uhr bis 1 Uhr am Folgetag an den 22 EJP-Tagen, die ÉS zwischen dem 1. November und dem 31. März festlegt, normale Stunden im übrigen Jahr. Die EJP-Tage werden von ejp.es.fr gelesen oder von einer Szene gemeldet. Vorbelegt mit der Tabelle vom ${frDate(grid)}: passen Sie die Preise an, wenn sich der regulierte Tarif ändert.`,
+      es: `Tarifa regulada de ÉS, opción EJP (ya no se ofrece a nuevos clientes): precio del kWh más alto de 7:00 a 1:00 del día siguiente durante los 22 días EJP que ÉS elige entre el 1 de noviembre y el 31 de marzo, horas normales el resto del año. Los días EJP se leen en ejp.es.fr o los declara una escena. Prerrellenado con la tabla del ${frDate(grid)}: actualice los precios cuando cambie la tarifa regulada.`,
     },
     country: 'FR',
     currency: EJP.currency,
@@ -480,10 +483,14 @@ function ejpTemplate() {
       ejpPriceInput('normal_price', EJP.normal_price, {
         en: 'Normal hours kWh price',
         fr: 'Prix du kWh en heures normales',
+        de: 'kWh-Preis in normalen Stunden',
+        es: 'Precio del kWh en horas normales',
       }),
       ejpPriceInput('mobile_peak_price', EJP.mobile_peak_price, {
         en: 'Mobile peak kWh price (EJP days, 7:00 to 1:00)',
         fr: 'Prix du kWh en pointe mobile (jours EJP, 7 h à 1 h)',
+        de: 'kWh-Preis zur mobilen Spitzenzeit (EJP-Tage, 7 bis 1 Uhr)',
+        es: 'Precio del kWh en punta móvil (días EJP, de 7:00 a 1:00)',
       }),
       {
         key: 'subscription',
@@ -492,10 +499,14 @@ function ejpTemplate() {
         label: {
           en: 'Monthly subscription (by subscribed power)',
           fr: 'Abonnement mensuel (selon la puissance)',
+          de: 'Monatliche Grundgebühr (nach Anschlussleistung)',
+          es: 'Abono mensual (según la potencia contratada)',
         },
         description: {
           en: `Pre-filled for ${EJP_DEFAULT_POWER} kVA. ÉS grid of ${grid} in EUR/month including taxes: ${subscriptionGrid(subscriptions, false)}.`,
           fr: `Pré-rempli pour ${EJP_DEFAULT_POWER} kVA. Grille ÉS du ${frDate(grid)} en €/mois TTC : ${subscriptionGrid(subscriptions, true)}.`,
+          de: `Vorbelegt für ${EJP_DEFAULT_POWER} kVA. ÉS-Tabelle vom ${frDate(grid)} in €/Monat brutto: ${subscriptionGrid(subscriptions, true)}.`,
+          es: `Prerrellenado para ${EJP_DEFAULT_POWER} kVA. Tabla ÉS del ${frDate(grid)} en €/mes con impuestos: ${subscriptionGrid(subscriptions, true)}.`,
         },
         default: subscriptions[String(EJP_DEFAULT_POWER)],
         required: true,

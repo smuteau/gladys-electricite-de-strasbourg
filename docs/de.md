@@ -1,16 +1,19 @@
 # Électricité de Strasbourg
 
 Die Ökostrom-Festpreisangebote von ÉS (Électricité de Strasbourg) für die Energieüberwachung von Gladys:
-Base, Nebenzeit und die Week-end-Optionen, mit oder ohne die Option 100 % regional.
+Base, Nebenzeit und die Week-end-Optionen, mit oder ohne die Option 100 % regional. Und die EJP-Option des regulierten Tarifs, mit den EJP-Tagen von
+ÉS.
 
 ## Was die Integration macht
 
-Sie fügt dem Vertragsassistenten von Gladys acht Vertragsvorlagen hinzu und liefert Gladys die
-landesweiten französischen Feiertage, die die Week-end-Optionen brauchen. Gladys berechnet dann die
+Sie fügt dem Vertragsassistenten von Gladys neun Vertragsvorlagen hinzu und liefert Gladys die
+landesweiten französischen Feiertage, die die Week-end-Optionen brauchen, und die EJP-Tage von ÉS, die
+die EJP-Option braucht. Gladys berechnet dann die
 Kosten Ihres Verbrauchs selbst, aus dem Zähler, den Sie bereits verfolgen (Linky, TIC, Stromzange…).
 
-Die Integration verbindet sich mit nichts: weder mit Ihrem ÉS-Kundenbereich noch mit dem Internet. Es
-sind keine Zugangsdaten einzugeben.
+Die Integration verbindet sich nicht mit Ihrem ÉS-Kundenbereich, und es sind keine Zugangsdaten
+einzugeben. Ins Internet geht sie nur für die EJP-Option: sie liest die EJP-Tage auf der öffentlichen
+Website [ejp.es.fr](https://ejp.es.fr/), und nur, wenn Sie einen EJP-Vertrag haben.
 
 ## Die Verträge
 
@@ -24,13 +27,15 @@ sind keine Zugangsdaten einzugeben.
 | ÉS Ökostrom 100 % regional 1 Jahr – Nebenzeit              | Offre électricité verte 100 % régionale     | Die Ihres Vertrags |
 | ÉS Ökostrom 100 % regional 1 Jahr – Wochenende             | 100 % régionale, Option Week-end Base       | Die Ihres Vertrags |
 | ÉS Ökostrom 100 % regional 1 Jahr – Wochenende + Nebenzeit | 100 % régionale, Week-end et Heures Creuses | Die Ihres Vertrags |
+| ÉS Regulierter Tarif – EJP                                 | Tarif réglementé, option EJP                | Gültige Tabelle    |
 
 Der Name Ihres Vertrags und seine Option stehen auf der Vorderseite Ihrer ÉS-Rechnung unter „option
 tarifaire“.
 
-**Sie haben den regulierten Tarif Bleu?** Er ist nicht in dieser Integration: wählen Sie im selben Assistenten
-die Vorlagen „Électricité de Strasbourg“ aus dem Community-Katalog von Gladys. Es gibt sie für jede
-Anschlussleistung, mit der Preishistorie.
+**Sie haben den regulierten Tarif Bleu in Base, Nebenzeit oder Tempo?** Diese Optionen sind nicht in
+dieser Integration: wählen Sie im selben Assistenten die Vorlagen „Électricité de Strasbourg“ aus dem
+Community-Katalog von Gladys. Es gibt sie für jede Anschlussleistung, mit der Preishistorie. Nur die
+EJP-Option ist hier, weil der Katalog die EJP-Tage nicht liefern kann.
 
 Die Angebote für Gewerbekunden sind nicht abgedeckt.
 
@@ -39,7 +44,7 @@ Die Angebote für Gewerbekunden sind nicht abgedeckt.
 1. Öffnen Sie **Integrationen → Energieüberwachung → Verträge** und legen Sie einen Vertrag für Ihren Zähler an.
 2. Wählen Sie die „ÉS“-Vorlage, die zu Ihrer Rechnung passt.
 3. Prüfen Sie die vorgeschlagenen Werte:
-   - **Monatliche Grundgebühr**: vorbelegt für 6 kVA. Die
+   - **Monatliche Grundgebühr**: vorbelegt für 6 kVA (9 kVA für EJP). Die
      Tabelle nach Anschlussleistung steht unter dem Feld: tragen Sie Ihren Betrag ein.
    - **Nebenzeiten**: die Ihres Zählers, festgelegt von Strasbourg Électricité Réseaux (8 Stunden pro
      Tag, oft 22 bis 6 Uhr). Sie stehen auf Ihrer Rechnung.
@@ -63,9 +68,48 @@ Die Integration veröffentlicht diese Feiertage im Kalender `holidays-fr` von Gl
 eine andere Integration diesen Kalender, behält sie ihn und die ÉS-Vorlagen lesen ihre Werte. Prüfen
 Sie dann, dass sie die Feiertage von Elsass-Mosel nicht mitzählt.
 
+## Die EJP-Option
+
+Mit der EJP-Option des regulierten Tarifs (für Neukunden nicht mehr angeboten) ist die kWh an den 22
+EJP-Tagen, die ÉS zwischen dem 1. November und dem 31. März festlegt, von 7 Uhr bis 1 Uhr am Folgetag
+teurer: das ist die „mobile Spitzenzeit“ („pointe mobile“). Den Rest der Zeit gelten die normalen
+Stunden. ÉS hat einen eigenen EJP-Kalender, nicht den von EDF.
+
+**Die EJP-Tage.** Die Integration liest sie von [ejp.es.fr](https://ejp.es.fr/), wo der Folgetag am
+Vortag ab 16 Uhr veröffentlicht wird: stündlich während der Saison, ab 16 Uhr alle 10 Minuten, solange
+der Folgetag nicht bekannt ist, im übrigen Jahr einmal pro Tag. Sie übernimmt auch die Historie ab dem
+Startdatum Ihres Vertrags (ejp.es.fr reicht bis 2021 zurück, Gladys behält 5 Jahre): bereits berechnete
+Kosten werden korrigiert.
+
+**Das Signal Ihres Zählers.** ÉS rechnet nach dem Signal ab, das Ihr Zähler empfängt: kommt es nicht an,
+zählt der Tag als normal. Erreicht dieses Signal Gladys (zum Beispiel ein Modul wie ein Shelly am
+EJP-Kontakt), kann eine Szene den Tag mit der Aktion **„EJP-Tag melden“** der Integration melden:
+
+1. Auslöser: Ihr Modul wechselt auf 1.
+2. Aktion: „EJP-Tag melden“, Tag „Heute“, Art „EJP-Tag“.
+
+Der gemeldete Tag hat Vorrang vor ejp.es.fr, in beide Richtungen: melden Sie einen als EJP angekündigten
+Tag, dessen Signal nicht angekommen ist, als „Normaler Tag“. „Heute“ ist der laufende EJP-Tag oder der,
+der heute um 7 Uhr beginnt (vor 1 Uhr nachts ist es noch der des Vortags). Die Kosten werden neu
+berechnet.
+
+In der Konfiguration der Integration ist **„EJP-Tage von ejp.es.fr lesen“** standardmäßig aktiviert.
+Deaktiviert melden nur Ihre Szenen die Tage; die bereits bekannten bleiben.
+
+**Die Lastabschaltung vorbereiten.** Der Auslöser **„EJP-Tag angekündigt“** startet eine Szene, sobald
+ejp.es.fr einen EJP-Tag ankündigt, meist am Vortag gegen 16 Uhr, einmal pro Tag. Die Szene kann das
+Datum, „Es ist morgen“, die Zahl der EJP-Tage der Saison und die verbleibenden Tage lesen. Zu Beginn
+(7 Uhr) und am Ende (1 Uhr) der mobilen Spitzenzeit übernimmt der Gladys-Auslöser „Wenn sich der aktuelle
+Preis oder Tarif eines Energievertrags ändert“.
+
+**Die Preise.** Sie sind mit der gültigen ÉS-Tabelle vorbelegt. Der regulierte Tarif ändert sich meist
+zum 1. Februar und zum 1. August: legen Sie dann in Gladys ab diesem Datum einen neuen Vertrag mit den
+neuen Preisen an.
+
 ## Quellen der Preise
 
 - Ökostromangebote: ÉS-Tabellen vom 1. November 2026 (INF-1186 und INF-1192).
+- EJP-Option: ÉS-Tabelle des regulierten Tarifs, auslaufende Optionen, gültig am 1. August 2026.
 
 Die gültigen Tabellen stehen auf [particuliers.es.fr](https://particuliers.es.fr/electricite-gaz/electricite/choisir-la-bonne-offre-delectricite).
 

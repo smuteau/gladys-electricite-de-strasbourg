@@ -68,9 +68,7 @@ test/vendor/gladys-5.2.0/         unmodified pricing engine of Gladys, the tests
   100 % regional option is the same grid plus a monthly amount.
 - Texts exist in English, French, German and Spanish, `docs/{en,fr,de,es}.md` included (same sections,
   ending with the legal notice), always formal: "vous", "Sie", "usted" (maintainer's decision,
-  18/11/2026, a test guards the German). Rule labels are French. For now the EJP texts exist in English
-  and French only (`EJP_LANGUAGES`, the EJP section in docs/fr.md only): German and Spanish come after
-  the maintainer's French test (16/12/2026), then the exceptions of the tests go.
+  18/11/2026, a test guards the German). Rule labels are French.
 - **The cover shows the official ÉS logo**, at the maintainer's request: it belongs to ÉS, the legal
   notice of the docs and of the README says so. Keep both together.
 - Versions belong to the Release workflow; every user-visible change adds a line under
