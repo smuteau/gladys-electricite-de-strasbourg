@@ -133,11 +133,12 @@ es así:
 - el disparador **«Nueva tabla de precios ÉS»** inicia una escena, una vez por tabla: para enviarle una
   notificación, por ejemplo. La escena puede leer la fecha de publicación y la dirección de la tabla.
 
-Cree entonces un nuevo contrato EJP en Gladys desde la fecha del cambio, con los nuevos precios. El aviso
-del widget desaparece por sí solo en cuanto aparece un nuevo contrato EJP o cambian los precios de un
-contrato EJP. La tabla incluye también la opción Base: si no cambia nada para usted, haga clic en
-**«Hecho»**. Si el sitio de ÉS no responde, la integración vuelve a intentarlo al día siguiente; el
-error se anota una vez en la pestaña **Registros** de la integración.
+Dé entonces una fecha de fin a su contrato EJP, la víspera del cambio, y cree un nuevo contrato EJP desde
+la fecha del cambio, con los nuevos precios. El aviso del widget desaparece por sí solo en cuanto aparece
+un nuevo contrato EJP o cambian los precios de un contrato EJP. La tabla incluye también la opción Base:
+si no cambia nada para usted, haga clic en **«Hecho»**. Si el sitio de ÉS no responde, la integración
+vuelve a intentarlo al día siguiente; el error se anota una vez en la pestaña **Registros** de la
+integración.
 
 ## Fuentes de los precios
 

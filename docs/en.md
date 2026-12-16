@@ -134,11 +134,11 @@ changed. If so:
 - the **"New ÉS price grid"** trigger starts a scene, once per grid: to send you a notification, for
   instance. The scene can read the date the grid was put online and its address.
 
-Then create a new EJP contract in Gladys from the date of the change, with the new prices. The alert of
-the widget goes away by itself as soon as a new EJP contract appears or the prices of an EJP contract
-change. The grid also holds the Base option: if it changes nothing for you, click **"Done"**. If the ÉS
-website does not answer, the integration tries again the next day; the error is noted once in the
-**Logs** tab of the integration.
+Then give your EJP contract an end date, the day before the change, and create a new EJP contract from
+the date of the change, with the new prices. The alert of the widget goes away by itself as soon as a new
+EJP contract appears or the prices of an EJP contract change. The grid also holds the Base option: if it
+changes nothing for you, click **"Done"**. If the ÉS website does not answer, the integration tries again
+the next day; the error is noted once in the **Logs** tab of the integration.
 
 ## Price sources
 

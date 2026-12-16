@@ -138,11 +138,12 @@ qu'il n'a pas changé. Si c'est le cas :
   envoyer une notification, par exemple. La scène peut lire la date de mise en ligne et l'adresse de la
   grille.
 
-Créez alors un nouveau contrat EJP dans Gladys à la date du changement, avec les nouveaux prix. L'alerte du
-widget disparaît d'elle-même dès qu'un nouveau contrat EJP apparaît ou que les prix d'un contrat EJP
-changent. La grille contient aussi l'option Base : si elle ne change rien pour vous, cliquez sur
-**« C'est fait »**. Si le site d'ÉS ne répond pas, l'intégration réessaie le lendemain ; l'erreur est notée
-une fois dans l'onglet **Journaux** de l'intégration.
+Donnez alors une date de fin à votre contrat EJP, la veille du changement, et créez un nouveau contrat
+EJP à la date du changement, avec les nouveaux prix. L'alerte du widget disparaît d'elle-même dès qu'un
+nouveau contrat EJP apparaît ou que les prix d'un contrat EJP changent. La grille contient aussi l'option
+Base : si elle ne change rien pour vous, cliquez sur **« C'est fait »**. Si le site d'ÉS ne répond pas,
+l'intégration réessaie le lendemain ; l'erreur est notée une fois dans l'onglet **Journaux** de
+l'intégration.
 
 ## Sources des prix
 

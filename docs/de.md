@@ -137,11 +137,12 @@ herunterzuladen, solange sie sich nicht geändert hat. Wenn ja:
   eine Benachrichtigung zu schicken. Die Szene kann das Veröffentlichungsdatum und die Adresse der
   Tabelle lesen.
 
-Legen Sie dann in Gladys ab dem Datum der Änderung einen neuen EJP-Vertrag mit den neuen Preisen an. Der
-Hinweis im Widget verschwindet von selbst, sobald ein neuer EJP-Vertrag erscheint oder sich die Preise
-eines EJP-Vertrags ändern. Die Tabelle enthält auch die Option Base: ändert sie für Sie nichts, klicken
-Sie auf **„Erledigt“**. Antwortet die Website von ÉS nicht, versucht es die Integration am nächsten Tag
-erneut; der Fehler wird einmal im Reiter **Protokolle** der Integration vermerkt.
+Geben Sie dann Ihrem EJP-Vertrag ein Enddatum, den Tag vor der Änderung, und legen Sie ab dem Datum der
+Änderung einen neuen EJP-Vertrag mit den neuen Preisen an. Der Hinweis im Widget verschwindet von selbst,
+sobald ein neuer EJP-Vertrag erscheint oder sich die Preise eines EJP-Vertrags ändern. Die Tabelle
+enthält auch die Option Base: ändert sie für Sie nichts, klicken Sie auf **„Erledigt“**. Antwortet die
+Website von ÉS nicht, versucht es die Integration am nächsten Tag erneut; der Fehler wird einmal im
+Reiter **Protokolle** der Integration vermerkt.
 
 ## Quellen der Preise
 
