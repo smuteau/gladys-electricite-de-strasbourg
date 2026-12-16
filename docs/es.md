@@ -74,11 +74,23 @@ los 22 días EJP que ÉS elige entre el 1 de noviembre y el 31 de marzo, de las 
 siguiente: es la «punta móvil» («pointe mobile»). El resto del tiempo rigen las horas normales. ÉS tiene
 su propio calendario EJP, que no es el de EDF.
 
-**Los días EJP.** La integración los lee en [ejp.es.fr](https://ejp.es.fr/), que publica el día
-siguiente la víspera a partir de las 16:00: cada hora durante la temporada, cada 10 minutos a partir de
-las 16:00 mientras no se conoce el día siguiente, una vez al día el resto del año. También recupera el
-historial desde la fecha de inicio de su contrato (ejp.es.fr se remonta a 2021, Gladys conserva 5 años):
-los costes ya calculados se corrigen.
+**Los días EJP.** La integración los lee en [ejp.es.fr](https://ejp.es.fr/). Durante la temporada, ÉS
+anuncia allí cada día, a partir de las 16:00, si el día siguiente es un día EJP. La integración comprueba
+cada hora durante la temporada, cada 10 minutos a partir de las 16:00 mientras no se ha anunciado el día
+siguiente, y una vez al día el resto del año.
+
+**Sus costes pasados.** Gladys puede recalcular sus costes EJP de las temporadas pasadas. Cree un
+contrato EJP por periodo de precios, con:
+
+- su fecha de inicio;
+- su fecha de fin, la víspera del contrato siguiente (déjela vacía para el contrato en curso): Gladys
+  rechaza dos contratos que se solapan en el mismo contador;
+- los precios de ese periodo (figuran en sus facturas; la tarifa regulada suele cambiar el 1 de febrero y
+  el 1 de agosto).
+
+La integración publica entonces los días EJP desde el inicio de su contrato EJP más antiguo, y Gladys
+recalcula los costes. Límites: ejp.es.fr se remonta a 2021, Gladys no acepta días de más de 5 años y solo
+recalcula el consumo que ha registrado.
 
 **La señal de su contador.** ÉS factura la señal que recibe su contador: si no llega, el día se cuenta
 como normal. Si esa señal llega a Gladys (un módulo tipo Shelly en el contacto EJP, por ejemplo), una
@@ -101,8 +113,8 @@ final (1:00) de la punta móvil, toma el relevo el disparador de Gladys «Cuando
 tarifario de un contrato de energía».
 
 **Los precios.** Están prerrellenados con la tabla ÉS vigente. La tarifa regulada suele cambiar el 1 de
-febrero y el 1 de agosto: cree entonces un contrato nuevo en Gladys desde esa fecha, con los nuevos
-precios.
+febrero y el 1 de agosto: dé entonces una fecha de fin a su contrato EJP, la víspera, y cree un contrato
+nuevo en Gladys desde esa fecha, con los nuevos precios.
 
 ## Fuentes de los precios
 

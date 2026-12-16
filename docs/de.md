@@ -75,11 +75,23 @@ EJP-Tagen, die ÉS zwischen dem 1. November und dem 31. März festlegt, von 7 Uh
 teurer: das ist die „mobile Spitzenzeit“ („pointe mobile“). Den Rest der Zeit gelten die normalen
 Stunden. ÉS hat einen eigenen EJP-Kalender, nicht den von EDF.
 
-**Die EJP-Tage.** Die Integration liest sie von [ejp.es.fr](https://ejp.es.fr/), wo der Folgetag am
-Vortag ab 16 Uhr veröffentlicht wird: stündlich während der Saison, ab 16 Uhr alle 10 Minuten, solange
-der Folgetag nicht bekannt ist, im übrigen Jahr einmal pro Tag. Sie übernimmt auch die Historie ab dem
-Startdatum Ihres Vertrags (ejp.es.fr reicht bis 2021 zurück, Gladys behält 5 Jahre): bereits berechnete
-Kosten werden korrigiert.
+**Die EJP-Tage.** Die Integration liest sie von [ejp.es.fr](https://ejp.es.fr/). Während der Saison gibt
+ÉS dort jeden Tag ab 16 Uhr bekannt, ob der Folgetag ein EJP-Tag ist. Die Integration prüft stündlich
+während der Saison, ab 16 Uhr alle 10 Minuten, solange der Folgetag nicht bekannt gegeben ist, und im
+übrigen Jahr einmal pro Tag.
+
+**Ihre früheren Kosten.** Gladys kann Ihre EJP-Kosten vergangener Saisons neu berechnen. Legen Sie einen
+EJP-Vertrag pro Preiszeitraum an, mit:
+
+- seinem Startdatum;
+- seinem Enddatum, dem Vortag des nächsten Vertrags (für den laufenden Vertrag leer lassen): Gladys lehnt
+  zwei Verträge ab, die sich am selben Zähler überschneiden;
+- den Preisen dieses Zeitraums (sie stehen auf Ihren Rechnungen; der regulierte Tarif ändert sich meist
+  zum 1. Februar und zum 1. August).
+
+Die Integration veröffentlicht dann die EJP-Tage ab dem Beginn Ihres ältesten EJP-Vertrags, und Gladys
+berechnet die Kosten neu. Grenzen: ejp.es.fr reicht bis 2021 zurück, Gladys nimmt keine Tage an, die
+älter als 5 Jahre sind, und berechnet nur den Verbrauch neu, den es aufgezeichnet hat.
 
 **Das Signal Ihres Zählers.** ÉS rechnet nach dem Signal ab, das Ihr Zähler empfängt: kommt es nicht an,
 zählt der Tag als normal. Erreicht dieses Signal Gladys (zum Beispiel ein Modul wie ein Shelly am
@@ -103,8 +115,8 @@ Datum, „Es ist morgen“, die Zahl der EJP-Tage der Saison und die verbleibend
 Preis oder Tarif eines Energievertrags ändert“.
 
 **Die Preise.** Sie sind mit der gültigen ÉS-Tabelle vorbelegt. Der regulierte Tarif ändert sich meist
-zum 1. Februar und zum 1. August: legen Sie dann in Gladys ab diesem Datum einen neuen Vertrag mit den
-neuen Preisen an.
+zum 1. Februar und zum 1. August: geben Sie dann Ihrem EJP-Vertrag ein Enddatum, den Vortag, und legen
+Sie in Gladys ab diesem Datum einen neuen Vertrag mit den neuen Preisen an.
 
 ## Quellen der Preise
 

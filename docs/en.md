@@ -72,11 +72,23 @@ With the EJP option of the regulated tariff (no longer offered to new customers)
 the 22 EJP days ÉS picks between 1 November and 31 March, from 7:00 to 1:00 the next day: the "mobile
 peak". The rest of the time, normal hours apply. ÉS has its own EJP calendar, not EDF's.
 
-**The EJP days.** The integration reads them from [ejp.es.fr](https://ejp.es.fr/), which publishes the
-next day the day before from 16:00: every hour during the season, every 10 minutes from 16:00 while the
-next day is not known, once a day the rest of the year. It also takes the history back to the start date
-of your contract (ejp.es.fr goes back to 2021, Gladys keeps 5 years): the costs already calculated are
-corrected.
+**The EJP days.** The integration reads them from [ejp.es.fr](https://ejp.es.fr/). During the season, ÉS
+announces there every day, from 16:00, whether the next day is an EJP day. The integration checks every
+hour during the season, every 10 minutes from 16:00 while the next day is not announced, and once a day
+the rest of the year.
+
+**Your past costs.** Gladys can recalculate your EJP costs of the past seasons. Create one EJP contract
+per price period, with:
+
+- its start date;
+- its end date, the day before the next contract (leave it empty for the current contract): Gladys
+  refuses two contracts that overlap on the same meter;
+- the prices of that period (they are on your bills; the regulated tariff usually changes on 1 February
+  and 1 August).
+
+The integration then publishes the EJP days from the start of your oldest EJP contract, and Gladys
+recalculates the costs. Limits: ejp.es.fr goes back to 2021, Gladys does not accept days older than 5
+years and only recalculates the consumption it has recorded.
 
 **The signal of your meter.** ÉS bills the signal your meter receives: if it does not arrive, the day
 counts as normal. If this signal reaches Gladys (a Shelly-type module on the EJP contact, for instance),
@@ -98,8 +110,9 @@ is tomorrow", the number of EJP days of the season and the days left. At the sta
 (1:00) of the mobile peak, the Gladys trigger "When the current price or tier of an energy contract
 changes" takes over.
 
-**The prices.** They are pre-filled with the ÉS grid in force. The regulated tariff usually changes on
-1 February and 1 August: then create a new contract in Gladys from that date, with the new prices.
+**The prices.** They are pre-filled with the ÉS grid in force. The regulated tariff usually changes on 1
+February and 1 August: then give your EJP contract an end date, the day before, and create a new contract
+in Gladys from that date, with the new prices.
 
 ## Price sources
 

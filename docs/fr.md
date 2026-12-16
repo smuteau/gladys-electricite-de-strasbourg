@@ -75,11 +75,23 @@ les 22 jours EJP qu'ÉS choisit entre le 1er novembre et le 31 mars, de 7 h à 1
 « pointe mobile ». Le reste du temps, ce sont les heures normales. ÉS a son propre calendrier EJP, qui
 n'est pas celui d'EDF.
 
-**Les jours EJP.** L'intégration les lit sur [ejp.es.fr](https://ejp.es.fr/), qui publie le lendemain la
-veille à partir de 16 h : toutes les heures pendant la saison, toutes les 10 minutes à partir de 16 h tant
-que le lendemain n'est pas connu, une fois par jour le reste de l'année. Elle reprend aussi l'historique
-depuis la date de début de votre contrat (ejp.es.fr remonte à 2021, Gladys garde 5 ans) : les coûts déjà
-calculés sont corrigés.
+**Les jours EJP.** L'intégration les lit sur [ejp.es.fr](https://ejp.es.fr/). Pendant la saison, ÉS y
+annonce chaque jour, à partir de 16 h, si le lendemain est un jour EJP. L'intégration vérifie toutes les
+heures pendant la saison, toutes les 10 minutes à partir de 16 h tant que le lendemain n'est pas annoncé,
+et une fois par jour le reste de l'année.
+
+**Vos coûts passés.** Gladys peut recalculer vos coûts EJP des saisons passées. Créez un contrat EJP par
+période de prix, avec :
+
+- sa date de début ;
+- sa date de fin, la veille du contrat suivant (laissez-la vide pour le contrat en cours) : Gladys refuse
+  deux contrats qui se chevauchent sur le même compteur ;
+- les prix de cette période (ils figurent sur vos factures ; le tarif réglementé change en général au 1er
+  février et au 1er août).
+
+L'intégration publie alors les jours EJP depuis le début de votre plus ancien contrat EJP, et Gladys
+recalcule les coûts. Limites : ejp.es.fr remonte à 2021, Gladys n'accepte pas les jours de plus de 5 ans
+et ne recalcule que la consommation qu'il a enregistrée.
 
 **Le signal de votre compteur.** ÉS facture le signal que reçoit votre compteur : s'il n'arrive pas, le
 jour est compté normal. Si ce signal arrive dans Gladys (un module type Shelly sur le contact EJP, par
@@ -102,7 +114,8 @@ pointe mobile, le déclencheur de Gladys « Quand le prix ou la tranche tarifair
 change » prend le relais.
 
 **Les prix.** Ils sont pré-remplis avec la grille ÉS en vigueur. Le tarif réglementé change en général au
-1er février et au 1er août : créez alors un nouveau contrat dans Gladys à cette date, avec les nouveaux prix.
+1er février et au 1er août : donnez alors une date de fin à votre contrat EJP, la veille, et créez un
+nouveau contrat dans Gladys à cette date, avec les nouveaux prix.
 
 ## Sources des prix
 
