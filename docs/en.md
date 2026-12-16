@@ -54,8 +54,9 @@ The offers for businesses are not covered.
 
 Every price includes taxes.
 
-At the yearly renewal, ÉS sends you new prices: create a new contract in Gladys from that date, with
-those prices.
+At the yearly renewal, ÉS sends you new prices: give your contract an end date, the day before the
+renewal, and create a new contract in Gladys from that date, with those prices. Gladys refuses two
+contracts that overlap on the same meter.
 
 ## The Week-end options and the public holidays
 

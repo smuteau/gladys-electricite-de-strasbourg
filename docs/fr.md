@@ -56,8 +56,9 @@ Les offres réservées aux professionnels ne sont pas couvertes.
 
 Tous les prix sont TTC.
 
-Au renouvellement annuel, ÉS vous communique de nouveaux prix : créez alors un nouveau contrat dans
-Gladys à cette date, avec ces prix.
+Au renouvellement annuel, ÉS vous communique de nouveaux prix : donnez alors une date de fin à votre
+contrat, la veille du renouvellement, et créez un nouveau contrat dans Gladys à cette date, avec ces
+prix. Gladys refuse deux contrats qui se chevauchent sur le même compteur.
 
 ## Les options Week-end et les jours fériés
 

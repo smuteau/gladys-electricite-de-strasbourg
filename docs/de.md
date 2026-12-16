@@ -54,8 +54,9 @@ Die Angebote für Gewerbekunden sind nicht abgedeckt.
 
 Alle Preise sind Bruttopreise.
 
-Bei der jährlichen Verlängerung teilt ÉS Ihnen neue Preise mit: legen Sie dann in Gladys ab diesem Datum
-einen neuen Vertrag mit diesen Preisen an.
+Bei der jährlichen Verlängerung teilt ÉS Ihnen neue Preise mit: geben Sie dann Ihrem Vertrag ein
+Enddatum, den Tag vor der Verlängerung, und legen Sie in Gladys ab diesem Datum einen neuen Vertrag mit
+diesen Preisen an. Gladys lehnt zwei Verträge ab, die sich am selben Zähler überschneiden.
 
 ## Die Week-end-Optionen und die Feiertage
 

@@ -52,8 +52,9 @@ Las ofertas para profesionales no están cubiertas.
 
 Todos los precios incluyen impuestos.
 
-En la renovación anual, ÉS le comunica nuevos precios: cree entonces un contrato nuevo en Gladys desde
-esa fecha, con esos precios.
+En la renovación anual, ÉS le comunica nuevos precios: dé entonces una fecha de fin a su contrato, la
+víspera de la renovación, y cree un contrato nuevo en Gladys desde esa fecha, con esos precios. Gladys
+rechaza dos contratos que se solapan en el mismo contador.
 
 ## Las opciones Week-end y los festivos
 
