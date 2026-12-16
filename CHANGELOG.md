@@ -7,6 +7,11 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The docs say to end the green-offer contract the day before its yearly renewal: Gladys refuses two
+  contracts that overlap on the same meter.
+
 ## [0.3.0] - 2026-12-16
 
 ### Added
