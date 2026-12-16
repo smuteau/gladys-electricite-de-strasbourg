@@ -300,3 +300,18 @@ test('in German and in Spanish', async () => {
     'Días normales restantes': 100,
   });
 });
+
+test('with ejp.es.fr turned off: a day no scene declared is not known yet, a declared one is', async () => {
+  const world = await createWorld({
+    ejpApi: ejpApi(),
+    config: { ejp_online: false },
+    contracts: [ejpContract()],
+    at: '2026-12-16T09:00:00Z',
+  });
+  const before = await widgetAt(world, '2026-12-16T09:00:00Z');
+  assert.equal(status(before)["Aujourd'hui"], 'Pas encore connu');
+  // Billed in normal hours all the same.
+  assert.equal(before.components[1].value, '0,17894');
+  await world.gladys.fake.sceneAction('declare_ejp_day', { day: 'today', value: 'normal' });
+  assert.equal(status(await widgetAt(world, '2026-12-16T09:00:00Z'))["Aujourd'hui"], 'Jour normal');
+});

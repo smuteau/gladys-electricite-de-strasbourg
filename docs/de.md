@@ -125,6 +125,8 @@ Tage, die Gladys abrechnet. Die Zähler der Saison kommen von ÉS, für die ganz
 EJP-Tage vorbei, meldet das Widget es: „Keine Sorgen mehr: die 22 EJP-Tage der Saison sind vorbei!“.
 Außerhalb der Saison (April bis Oktober) zeigt es nur den Preis und den Zeitraum.
 
+Haben Sie ejp.es.fr deaktiviert, kennt das Widget nur die von Ihren Szenen gemeldeten Tage: während der Saison bleibt ein nicht gemeldeter Tag „Noch nicht bekannt“, obwohl er zu normalen Stunden abgerechnet wird. Damit er als „Normaler Tag“ erscheint, kann eine Szene ihn mit der Art „Normaler Tag“ melden.
+
 **Die Preise und die neuen Tabellen.** Sie sind mit der gültigen ÉS-Tabelle vorbelegt. Der regulierte
 Tarif ändert sich meist zum 1. Februar und zum 1. August. Einmal täglich prüft die Integration, ob ÉS auf
 der Seite Documentation ihrer Website eine neue Tabelle veröffentlicht hat, ohne die Datei

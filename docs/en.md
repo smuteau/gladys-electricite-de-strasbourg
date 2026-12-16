@@ -123,6 +123,8 @@ the days Gladys bills. The counts of the season come from ÉS, for the whole sea
 are over, the widget says so: "No more worries: the 22 EJP days of the season are over!". Off season
 (April to October), it only shows the price and the period.
 
+If you turned ejp.es.fr off, the widget only knows the days your scenes declare: in the season, a day not declared stays "Not known yet", even though it is billed in normal hours. For it to show "Normal day", a scene can declare it with the type "Normal day".
+
 **The prices and the new grids.** They are pre-filled with the ÉS grid in force. The regulated tariff
 usually changes on 1 February and 1 August. Once a day, the integration checks whether ÉS put a new grid
 online on the Documentation page of its website, without downloading the file as long as it has not

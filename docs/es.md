@@ -122,6 +122,8 @@ factura Gladys. Los contadores de la temporada vienen de ÉS, para toda la tempo
 22 días EJP, el widget lo anuncia: «Sin más preocupaciones: ¡los 22 días EJP de la temporada han
 pasado!». Fuera de temporada (de abril a octubre), solo muestra el precio y el periodo.
 
+Si desactivó ejp.es.fr, el widget solo conoce los días que declaran sus escenas: durante la temporada, un día no declarado sigue como «Aún no se sabe», aunque se factura en horas normales. Para que aparezca como «Día normal», una escena puede declararlo con el tipo «Día normal».
+
 **Los precios y las nuevas tablas.** Están prerrellenados con la tabla ÉS vigente. La tarifa regulada
 suele cambiar el 1 de febrero y el 1 de agosto. Una vez al día, la integración comprueba si ÉS publicó
 una nueva tabla en la página Documentation de su sitio, sin descargar el archivo mientras no cambie. Si

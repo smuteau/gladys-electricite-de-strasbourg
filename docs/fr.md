@@ -126,6 +126,8 @@ jours que Gladys facture. Les compteurs de la saison viennent d'ÉS, saison enti
 EJP passés, le widget l'annonce : « Plus d'inquiétude : les 22 jours EJP de la saison sont passés ! ».
 Hors saison (d'avril à octobre), il n'affiche que le prix et la période.
 
+Si vous avez désactivé ejp.es.fr, le widget ne connaît que les jours déclarés par vos scènes : pendant la saison, un jour non déclaré reste « Pas encore connu », même s'il est bien facturé en heures normales. Pour qu'il s'affiche « Jour normal », une scène peut le déclarer avec le type « Jour normal ».
+
 **Les prix et les nouvelles grilles.** Ils sont pré-remplis avec la grille ÉS en vigueur. Le tarif
 réglementé change en général au 1er février et au 1er août. Une fois par jour, l'intégration regarde si ÉS
 a mis en ligne une nouvelle grille sur la page Documentation de son site, sans télécharger le fichier tant
