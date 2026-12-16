@@ -47,16 +47,20 @@ export function findGridLink(html, base = DOCUMENTATION_URL) {
 /** The version of a file: its address and its date (or ETag). */
 const versionOf = (file) => `${file.url}#${file.last_modified ?? file.etag}`;
 
-/** A file differs from the grid shipped: another address, or modified after it. */
+/**
+ * A file differs from the grid shipped: modified after it, else another
+ * address or another ETag. The dates first: after an update of the
+ * integration, the file last seen can be the old grid under its old address.
+ */
 export function isNewGrid(file, reference = EJP.document) {
   if (!file) {
     return false;
   }
-  if (file.url !== reference.url) {
-    return true;
-  }
   if (file.last_modified && reference.last_modified) {
     return Date.parse(file.last_modified) > Date.parse(reference.last_modified);
+  }
+  if (file.url !== reference.url) {
+    return true;
   }
   return Boolean(file.etag) && file.etag !== reference.etag;
 }

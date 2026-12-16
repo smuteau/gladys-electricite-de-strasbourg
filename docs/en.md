@@ -11,8 +11,9 @@ national public holidays the Week-end options need, and the EJP days of ÉS the 
 from the meter you already follow (Linky, TIC, current clamp…).
 
 The integration does not connect to your ÉS customer area and there is no login to type. It goes on the
-Internet only for the EJP option: it reads the EJP days on the public website
-[ejp.es.fr](https://ejp.es.fr/), and only if you have an EJP contract.
+Internet only for the EJP option, and only if you have an EJP contract: it reads the EJP days on the
+public website [ejp.es.fr](https://ejp.es.fr/) and checks once a day on
+[es.fr](https://particuliers.es.fr/documentation) whether ÉS published a new EJP price grid.
 
 ## The contracts
 
@@ -110,9 +111,32 @@ is tomorrow", the number of EJP days of the season and the days left. At the sta
 (1:00) of the mobile peak, the Gladys trigger "When the current price or tier of an energy contract
 changes" takes over.
 
-**The prices.** They are pre-filled with the ÉS grid in force. The regulated tariff usually changes on 1
-February and 1 August: then give your EJP contract an end date, the day before, and create a new contract
-in Gladys from that date, with the new prices.
+**The widget.** Add the **"ÉS EJP option"** widget to a dashboard. It shows:
+
+- the current price of your EJP contract, in red during the mobile peak;
+- the EJP days left in the season and the normal days left until 31 March;
+- the period in progress ("Normal hours" or "Mobile peak until 1:00"), today and tomorrow ("Not known
+  yet" until ÉS has published it, usually from 16:00).
+
+Today, yesterday and tomorrow are read back from the `es-ejp-days` calendar of Gladys: the widget shows
+the days Gladys bills. The counts of the season come from ÉS, for the whole season. Once the 22 EJP days
+are over, the widget says so: "No more worries: the 22 EJP days of the season are over!". Off season
+(April to October), it only shows the price and the period.
+
+**The prices and the new grids.** They are pre-filled with the ÉS grid in force. The regulated tariff
+usually changes on 1 February and 1 August. Once a day, the integration checks whether ÉS put a new grid
+online on the Documentation page of its website, without downloading the file as long as it has not
+changed. If so:
+
+- the widget shows "New grid of …", with the **"See the grid"** button;
+- the **"New ÉS price grid"** trigger starts a scene, once per grid: to send you a notification, for
+  instance. The scene can read the date the grid was put online and its address.
+
+Then create a new EJP contract in Gladys from the date of the change, with the new prices. The alert of
+the widget goes away by itself as soon as a new EJP contract appears or the prices of an EJP contract
+change. The grid also holds the Base option: if it changes nothing for you, click **"Done"**. If the ÉS
+website does not answer, the integration tries again the next day; the error is noted once in the
+**Logs** tab of the integration.
 
 ## Price sources
 

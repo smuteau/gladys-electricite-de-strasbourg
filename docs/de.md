@@ -12,8 +12,7 @@ die EJP-Option braucht. Gladys berechnet dann die
 Kosten Ihres Verbrauchs selbst, aus dem Zähler, den Sie bereits verfolgen (Linky, TIC, Stromzange…).
 
 Die Integration verbindet sich nicht mit Ihrem ÉS-Kundenbereich, und es sind keine Zugangsdaten
-einzugeben. Ins Internet geht sie nur für die EJP-Option: sie liest die EJP-Tage auf der öffentlichen
-Website [ejp.es.fr](https://ejp.es.fr/), und nur, wenn Sie einen EJP-Vertrag haben.
+einzugeben. Ins Internet geht sie nur für die EJP-Option, und nur, wenn Sie einen EJP-Vertrag haben: sie liest die EJP-Tage auf der öffentlichen Website [ejp.es.fr](https://ejp.es.fr/) und prüft einmal täglich auf [es.fr](https://particuliers.es.fr/documentation), ob ÉS eine neue EJP-Preistabelle veröffentlicht hat.
 
 ## Die Verträge
 
@@ -114,9 +113,33 @@ Datum, „Es ist morgen“, die Zahl der EJP-Tage der Saison und die verbleibend
 (7 Uhr) und am Ende (1 Uhr) der mobilen Spitzenzeit übernimmt der Gladys-Auslöser „Wenn sich der aktuelle
 Preis oder Tarif eines Energievertrags ändert“.
 
-**Die Preise.** Sie sind mit der gültigen ÉS-Tabelle vorbelegt. Der regulierte Tarif ändert sich meist
-zum 1. Februar und zum 1. August: geben Sie dann Ihrem EJP-Vertrag ein Enddatum, den Vortag, und legen
-Sie in Gladys ab diesem Datum einen neuen Vertrag mit den neuen Preisen an.
+**Das Widget.** Fügen Sie das Widget **„EJP-Option ÉS“** einem Dashboard hinzu. Es zeigt:
+
+- den aktuellen Preis Ihres EJP-Vertrags, rot während der mobilen Spitzenzeit;
+- die verbleibenden EJP-Tage der Saison und die verbleibenden Normaltage bis zum 31. März;
+- den laufenden Zeitraum („Normale Stunden“ oder „Mobile Spitzenzeit bis 1 Uhr“), heute und morgen
+  („Noch nicht bekannt“, solange ÉS ihn nicht veröffentlicht hat, meist ab 16 Uhr).
+
+Heute, gestern und morgen werden aus dem Kalender `es-ejp-days` von Gladys gelesen: das Widget zeigt die
+Tage, die Gladys abrechnet. Die Zähler der Saison kommen von ÉS, für die ganze Saison. Sind die 22
+EJP-Tage vorbei, meldet das Widget es: „Keine Sorgen mehr: die 22 EJP-Tage der Saison sind vorbei!“.
+Außerhalb der Saison (April bis Oktober) zeigt es nur den Preis und den Zeitraum.
+
+**Die Preise und die neuen Tabellen.** Sie sind mit der gültigen ÉS-Tabelle vorbelegt. Der regulierte
+Tarif ändert sich meist zum 1. Februar und zum 1. August. Einmal täglich prüft die Integration, ob ÉS auf
+der Seite Documentation ihrer Website eine neue Tabelle veröffentlicht hat, ohne die Datei
+herunterzuladen, solange sie sich nicht geändert hat. Wenn ja:
+
+- zeigt das Widget „Neue Tabelle vom …“ mit der Schaltfläche **„Tabelle ansehen“**;
+- startet der Auslöser **„Neue ÉS-Preistabelle“** eine Szene, einmal pro Tabelle: um Ihnen zum Beispiel
+  eine Benachrichtigung zu schicken. Die Szene kann das Veröffentlichungsdatum und die Adresse der
+  Tabelle lesen.
+
+Legen Sie dann in Gladys ab dem Datum der Änderung einen neuen EJP-Vertrag mit den neuen Preisen an. Der
+Hinweis im Widget verschwindet von selbst, sobald ein neuer EJP-Vertrag erscheint oder sich die Preise
+eines EJP-Vertrags ändern. Die Tabelle enthält auch die Option Base: ändert sie für Sie nichts, klicken
+Sie auf **„Erledigt“**. Antwortet die Website von ÉS nicht, versucht es die Integration am nächsten Tag
+erneut; der Fehler wird einmal im Reiter **Protokolle** der Integration vermerkt.
 
 ## Quellen der Preise
 

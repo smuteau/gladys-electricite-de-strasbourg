@@ -10,9 +10,7 @@ festivos nacionales franceses que necesitan las opciones Week-end, y los días E
 opción EJP. Después Gladys calcula por sí solo el
 coste de su consumo, a partir del contador que ya sigue (Linky, TIC, pinza amperimétrica…).
 
-La integración no se conecta a su área de cliente de ÉS y no hay ninguna credencial que introducir. Solo
-va a Internet para la opción EJP: lee los días EJP en el sitio público [ejp.es.fr](https://ejp.es.fr/),
-y solo si tiene un contrato EJP.
+La integración no se conecta a su área de cliente de ÉS y no hay ninguna credencial que introducir. Solo va a Internet para la opción EJP, y solo si tiene un contrato EJP: lee los días EJP en el sitio público [ejp.es.fr](https://ejp.es.fr/) y comprueba una vez al día en [es.fr](https://particuliers.es.fr/documentation) si ÉS publicó una nueva tabla de precios EJP.
 
 ## Los contratos
 
@@ -112,9 +110,32 @@ fecha, «es mañana», el número de días EJP de la temporada y los días resta
 final (1:00) de la punta móvil, toma el relevo el disparador de Gladys «Cuando cambia el precio o el tramo
 tarifario de un contrato de energía».
 
-**Los precios.** Están prerrellenados con la tabla ÉS vigente. La tarifa regulada suele cambiar el 1 de
-febrero y el 1 de agosto: dé entonces una fecha de fin a su contrato EJP, la víspera, y cree un contrato
-nuevo en Gladys desde esa fecha, con los nuevos precios.
+**El widget.** Añada el widget **«Opción EJP ÉS»** a un panel. Muestra:
+
+- el precio actual de su contrato EJP, en rojo durante la punta móvil;
+- los días EJP restantes de la temporada y los días normales restantes hasta el 31 de marzo;
+- el periodo en curso («Horas normales» o «Punta móvil hasta la 1:00»), hoy y mañana («Aún no se sabe»
+  mientras ÉS no lo haya publicado, normalmente a partir de las 16:00).
+
+Hoy, ayer y mañana se leen en el calendario `es-ejp-days` de Gladys: el widget muestra los días que
+factura Gladys. Los contadores de la temporada vienen de ÉS, para toda la temporada. Una vez pasados los
+22 días EJP, el widget lo anuncia: «Sin más preocupaciones: ¡los 22 días EJP de la temporada han
+pasado!». Fuera de temporada (de abril a octubre), solo muestra el precio y el periodo.
+
+**Los precios y las nuevas tablas.** Están prerrellenados con la tabla ÉS vigente. La tarifa regulada
+suele cambiar el 1 de febrero y el 1 de agosto. Una vez al día, la integración comprueba si ÉS publicó
+una nueva tabla en la página Documentation de su sitio, sin descargar el archivo mientras no cambie. Si
+es así:
+
+- el widget muestra «Nueva tabla del …», con el botón **«Ver la tabla»**;
+- el disparador **«Nueva tabla de precios ÉS»** inicia una escena, una vez por tabla: para enviarle una
+  notificación, por ejemplo. La escena puede leer la fecha de publicación y la dirección de la tabla.
+
+Cree entonces un nuevo contrato EJP en Gladys desde la fecha del cambio, con los nuevos precios. El aviso
+del widget desaparece por sí solo en cuanto aparece un nuevo contrato EJP o cambian los precios de un
+contrato EJP. La tabla incluye también la opción Base: si no cambia nada para usted, haga clic en
+**«Hecho»**. Si el sitio de ÉS no responde, la integración vuelve a intentarlo al día siguiente; el
+error se anota una vez en la pestaña **Registros** de la integración.
 
 ## Fuentes de los precios
 

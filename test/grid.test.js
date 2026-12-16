@@ -30,14 +30,28 @@ test('the link of the EJP grid on the Documentation page: the EXTINCTION file, n
   assert.equal(findGridLink('<a href="/TRV.pdf">Tarif Bleu</a>'), null);
 });
 
-test('a grid is new when its address changes or when it was modified after the one shipped', () => {
+test('a grid is new when it was modified after the one shipped, else when its address or ETag changes', () => {
   assert.equal(isNewGrid({ ...SHIPPED }), false);
   assert.equal(isNewGrid({ ...SHIPPED, last_modified: '2027-02-03T09:00:00Z' }), true);
-  assert.equal(isNewGrid({ ...SHIPPED, url: RENAMED }), true);
   assert.equal(isNewGrid({ ...SHIPPED, last_modified: '2026-02-01T09:00:00Z' }), false);
-  // A release that ships the new grid ends the alert.
+  // The dates decide: the same file under another address is not a new grid.
+  assert.equal(isNewGrid({ ...SHIPPED, url: RENAMED }), false);
+  assert.equal(
+    isNewGrid({ ...SHIPPED, url: RENAMED, last_modified: '2027-02-02T08:00:00Z' }),
+    true,
+  );
+  // Without dates: the address, then the ETag.
+  const undated = { ...SHIPPED, last_modified: null };
+  assert.equal(isNewGrid({ ...undated, url: RENAMED }, undated), true);
+  assert.equal(isNewGrid({ ...undated, etag: '"new"' }, undated), true);
+  assert.equal(isNewGrid({ ...undated }, undated), false);
+  // A release that ships the new grid ends the alert, under the same address
+  // or another one: the old file last seen is no new grid either.
   const shipped = { ...SHIPPED, last_modified: '2027-02-03T09:00:00Z', etag: '"new"' };
   assert.equal(isNewGrid({ ...shipped }, shipped), false);
+  const renamed = { url: RENAMED, last_modified: '2027-02-03T09:00:00Z', etag: '"renamed"' };
+  assert.equal(isNewGrid({ ...renamed }, renamed), false);
+  assert.equal(isNewGrid({ ...SHIPPED }, renamed), false);
   assert.equal(isNewGrid(null), false);
 });
 

@@ -42,51 +42,102 @@ const ANNOUNCE_FROM = 16 * 60;
 // peak, the next day published, a new day.
 const BOUNDARIES = [PEAK_END, PEAK_START, ANNOUNCE_FROM, 24 * 60];
 
-// The EJP texts exist in English and French for now (EJP_LANGUAGES).
 const pick = (language, texts) => texts[language] ?? texts.en;
 
 const T = {
-  loading: { en: 'Reading the contracts…', fr: 'Lecture des contrats…' },
-  noContract: { en: 'No EJP contract', fr: 'Aucun contrat EJP' },
+  loading: {
+    en: 'Reading the contracts…',
+    fr: 'Lecture des contrats…',
+    de: 'Verträge werden gelesen…',
+    es: 'Leyendo los contratos…',
+  },
+  noContract: {
+    en: 'No EJP contract',
+    fr: 'Aucun contrat EJP',
+    de: 'Kein EJP-Vertrag',
+    es: 'Ningún contrato EJP',
+  },
   noContractBody: {
     en: 'Create a contract of the « ÉS Regulated tariff – EJP » template in Gladys: this widget then shows the period, the price and the EJP days.',
     fr: 'Créez un contrat du modèle « ÉS Tarif réglementé – EJP » dans Gladys : ce widget affichera la période, le prix et les jours EJP.',
+    de: 'Legen Sie in Gladys einen Vertrag der Vorlage „ÉS Regulierter Tarif – EJP“ an: dieses Widget zeigt dann den Zeitraum, den Preis und die EJP-Tage.',
+    es: 'Cree en Gladys un contrato de la plantilla «ÉS Tarifa regulada – EJP»: este widget mostrará entonces el periodo, el precio y los días EJP.',
   },
   season: {
     en: (from, to, count) => `Season ${from}-${to}: ${count} EJP days of ${SEASON_DAYS}`,
     fr: (from, to, count) => `Saison ${from}-${to} : ${count} jours EJP sur ${SEASON_DAYS}`,
+    de: (from, to, count) => `Saison ${from}-${to}: ${count} von ${SEASON_DAYS} EJP-Tagen`,
+    es: (from, to, count) => `Temporada ${from}-${to}: ${count} días EJP de ${SEASON_DAYS}`,
   },
   over: {
     en: (count) => `No more worries: the ${count} EJP days of the season are over!`,
     fr: (count) => `Plus d'inquiétude : les ${count} jours EJP de la saison sont passés !`,
+    de: (count) => `Keine Sorgen mehr: die ${count} EJP-Tage der Saison sind vorbei!`,
+    es: (count) => `Sin más preocupaciones: ¡los ${count} días EJP de la temporada han pasado!`,
   },
   offSeason: {
     en: 'Off season: the EJP days resume on 1 November.',
     fr: 'Hors saison : les jours EJP reprennent le 1er novembre.',
+    de: 'Außerhalb der Saison: die EJP-Tage beginnen wieder am 1. November.',
+    es: 'Fuera de temporada: los días EJP vuelven el 1 de noviembre.',
   },
-  price: { en: 'Current price', fr: 'Prix actuel' },
-  ejpLeft: { en: 'EJP days left', fr: 'Jours EJP restants' },
-  normalLeft: { en: 'Normal days left', fr: 'Jours normaux restants' },
-  now: { en: 'Now', fr: 'En ce moment' },
-  peak: { en: 'Mobile peak until 1:00', fr: "Pointe mobile jusqu'à 1 h" },
-  normalHours: { en: 'Normal hours', fr: 'Heures normales' },
-  peakAt7: { en: 'Normal hours, peak at 7:00', fr: 'Heures normales, pointe à 7 h' },
-  today: { en: 'Today', fr: "Aujourd'hui" },
-  tomorrow: { en: 'Tomorrow', fr: 'Demain' },
-  ejpDay: { en: 'EJP day', fr: 'Jour EJP' },
-  normalDay: { en: 'Normal day', fr: 'Jour normal' },
-  unknown: { en: 'Not known yet', fr: 'Pas encore connu' },
-  grid: { en: 'ÉS prices', fr: 'Tarifs ÉS' },
+  price: { en: 'Current price', fr: 'Prix actuel', de: 'Aktueller Preis', es: 'Precio actual' },
+  ejpLeft: {
+    en: 'EJP days left',
+    fr: 'Jours EJP restants',
+    de: 'Verbleibende EJP-Tage',
+    es: 'Días EJP restantes',
+  },
+  normalLeft: {
+    en: 'Normal days left',
+    fr: 'Jours normaux restants',
+    de: 'Verbleibende Normaltage',
+    es: 'Días normales restantes',
+  },
+  now: { en: 'Now', fr: 'En ce moment', de: 'Jetzt', es: 'Ahora' },
+  peak: {
+    en: 'Mobile peak until 1:00',
+    fr: "Pointe mobile jusqu'à 1 h",
+    de: 'Mobile Spitzenzeit bis 1 Uhr',
+    es: 'Punta móvil hasta la 1:00',
+  },
+  normalHours: {
+    en: 'Normal hours',
+    fr: 'Heures normales',
+    de: 'Normale Stunden',
+    es: 'Horas normales',
+  },
+  peakAt7: {
+    en: 'Normal hours, peak at 7:00',
+    fr: 'Heures normales, pointe à 7 h',
+    de: 'Normale Stunden, Spitze ab 7 Uhr',
+    es: 'Horas normales, punta a las 7:00',
+  },
+  today: { en: 'Today', fr: "Aujourd'hui", de: 'Heute', es: 'Hoy' },
+  tomorrow: { en: 'Tomorrow', fr: 'Demain', de: 'Morgen', es: 'Mañana' },
+  ejpDay: { en: 'EJP day', fr: 'Jour EJP', de: 'EJP-Tag', es: 'Día EJP' },
+  normalDay: { en: 'Normal day', fr: 'Jour normal', de: 'Normaler Tag', es: 'Día normal' },
+  unknown: {
+    en: 'Not known yet',
+    fr: 'Pas encore connu',
+    de: 'Noch nicht bekannt',
+    es: 'Aún no se sabe',
+  },
+  grid: { en: 'ÉS prices', fr: 'Tarifs ÉS', de: 'ÉS-Preise', es: 'Precios ÉS' },
   newGrid: {
     en: (date) => (date ? `New grid of ${date}` : 'New grid'),
     fr: (date) => (date ? `Nouvelle grille du ${date}` : 'Nouvelle grille'),
+    de: (date) => (date ? `Neue Tabelle vom ${date}` : 'Neue Tabelle'),
+    es: (date) => (date ? `Nueva tabla del ${date}` : 'Nueva tabla'),
   },
   gridBody: {
     en: 'ÉS put a new price grid online. If the EJP prices change, create a new EJP contract in Gladys from the date of the change, with the new prices.',
     fr: 'ÉS a mis en ligne une nouvelle grille tarifaire. Si les prix EJP changent, créez un nouveau contrat EJP dans Gladys à la date du changement, avec les nouveaux prix.',
+    de: 'ÉS hat eine neue Preistabelle veröffentlicht. Ändern sich die EJP-Preise, legen Sie in Gladys ab dem Datum der Änderung einen neuen EJP-Vertrag mit den neuen Preisen an.',
+    es: 'ÉS publicó una nueva tabla de precios. Si cambian los precios EJP, cree en Gladys un nuevo contrato EJP desde la fecha del cambio, con los nuevos precios.',
   },
-  seeGrid: { en: 'See the grid', fr: 'Voir la grille' },
-  done: { en: 'Done', fr: "C'est fait" },
+  seeGrid: { en: 'See the grid', fr: 'Voir la grille', de: 'Tabelle ansehen', es: 'Ver la tabla' },
+  done: { en: 'Done', fr: "C'est fait", de: 'Erledigt', es: 'Hecho' },
 };
 
 /** The contract in force today: the latest started of the EJP contracts not ended. */
@@ -201,8 +252,8 @@ export function buildEjpWidget({
   const tomorrow = addDays(today, 1);
   const season = seasonOf(today);
   const ejpLeft = season ? Math.max(0, SEASON_DAYS - ejp.seasonCount(today)) : null;
-  // The 22 days are over: the days left of the season can only be normal.
-  const over = ejpLeft === 0;
+  // No EJP day left after today: the days not known yet can only be normal.
+  const exhausted = ejpLeft === 0;
   const dayOf = (date) => {
     const known = ejp.dayOf(date);
     let value = known;
@@ -211,11 +262,13 @@ export function buildEjpWidget({
       value =
         billed.get(date) === EJP_VALUE ? EJP_VALUE : known === undefined ? undefined : NORMAL_VALUE;
     }
-    return value === undefined && over ? NORMAL_VALUE : value;
+    return value === undefined && exhausted ? NORMAL_VALUE : value;
   };
   const todayValue = dayOf(today);
   const tomorrowValue = dayOf(tomorrow);
   const period = periodAt(minutes, todayValue, dayOf(addDays(today, -1)));
+  // The message once the last EJP day is over, its peak included.
+  const over = exhausted && todayValue !== EJP_VALUE && period !== 'peak';
   const components = [];
 
   // The caption: the season and its count.
@@ -314,4 +367,6 @@ export function buildEjpWidget({
 export const DONE_MESSAGE = {
   en: 'The new grid is marked as done',
   fr: 'La nouvelle grille est notée comme traitée',
+  de: 'Die neue Tabelle ist als erledigt markiert',
+  es: 'La nueva tabla está marcada como tratada',
 };

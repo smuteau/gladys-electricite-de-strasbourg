@@ -211,26 +211,27 @@ test('today and tomorrow are read back from es-ejp-days: the widget shows what G
   assert.equal(status(await widgetAt(world, '2026-12-08T07:30:00Z'))["Aujourd'hui"], 'Jour EJP');
 });
 
+const DAYS_2027 = [
+  '2027-01-05',
+  '2027-01-06',
+  '2027-01-07',
+  '2027-01-08',
+  '2027-01-11',
+  '2027-01-12',
+  '2027-01-13',
+  '2027-02-08',
+  '2027-02-09',
+  '2027-03-01',
+  '2027-03-02',
+  '2027-03-03',
+  '2027-03-04',
+];
+
 test('the 22 EJP days are over: a message, and the next days can only be normal', async () => {
-  const days2027 = [
-    '2027-01-05',
-    '2027-01-06',
-    '2027-01-07',
-    '2027-01-08',
-    '2027-01-11',
-    '2027-01-12',
-    '2027-01-13',
-    '2027-02-08',
-    '2027-02-09',
-    '2027-03-01',
-    '2027-03-02',
-    '2027-03-03',
-    '2027-03-04',
-  ];
   const world = await createWorld({
     ejpApi: createEjpApi({
       2026: { ejp: SEASON },
-      2027: { ejp: days2027, knownUntil: '2027-03-10' },
+      2027: { ejp: DAYS_2027, knownUntil: '2027-03-10' },
     }),
     contracts: [ejpContract()],
     at: '2027-03-10T15:30:00Z', // 16:30 in Paris, tomorrow not published yet
@@ -250,4 +251,52 @@ test('the 22 EJP days are over: a message, and the next days can only be normal'
     (await widgetAt(world, '2027-03-10T15:30:00Z', 'en')).components[0].text,
     'No more worries: the 22 EJP days of the season are over!',
   );
+});
+
+test('the message waits for the end of the last EJP day, its peak included', async () => {
+  const world = await createWorld({
+    ejpApi: createEjpApi({
+      2026: { ejp: SEASON },
+      2027: { ejp: DAYS_2027, knownUntil: '2027-03-05' },
+    }),
+    contracts: [ejpContract()],
+    at: '2027-03-04T09:00:00Z', // 10:00 in Paris, the 22nd EJP day
+  });
+  const lastDay = await widgetAt(world, '2027-03-04T09:00:00Z');
+  assert.equal(lastDay.components[0].text, 'Saison 2026-2027 : 22 jours EJP sur 22');
+  assert.equal(status(lastDay)["Aujourd'hui"], 'Jour EJP');
+  assert.equal(status(lastDay).Demain, 'Jour normal');
+  // 0:30: still its peak.
+  const night = await widgetAt(world, '2027-03-04T23:30:00Z');
+  assert.equal(status(night)['En ce moment'], "Pointe mobile jusqu'à 1 h");
+  assert.equal(night.components[0].text, 'Saison 2026-2027 : 22 jours EJP sur 22');
+  // 2:00: over.
+  const after = await widgetAt(world, '2027-03-05T01:00:00Z');
+  assert.equal(
+    after.components[0].text,
+    "Plus d'inquiétude : les 22 jours EJP de la saison sont passés !",
+  );
+});
+
+test('in German and in Spanish', async () => {
+  const world = await ejpWorld('2026-12-08T07:30:00Z');
+  const de = await widgetAt(world, '2026-12-08T07:30:00Z', 'de');
+  assert.equal(de.components[0].text, 'Saison 2026-2027: 9 von 22 EJP-Tagen');
+  assert.equal(de.components[1].value, '0,43238');
+  assert.deepEqual(status(de), {
+    Jetzt: 'Mobile Spitzenzeit bis 1 Uhr',
+    Heute: 'EJP-Tag',
+    Morgen: 'Normaler Tag',
+    'Verbleibende EJP-Tage': 13,
+    'Verbleibende Normaltage': 100,
+  });
+  const es = await widgetAt(world, '2026-12-08T07:30:00Z', 'es');
+  assert.equal(es.components[0].text, 'Temporada 2026-2027: 9 días EJP de 22');
+  assert.deepEqual(status(es), {
+    Ahora: 'Punta móvil hasta la 1:00',
+    Hoy: 'Día EJP',
+    Mañana: 'Día normal',
+    'Días EJP restantes': 13,
+    'Días normales restantes': 100,
+  });
 });
