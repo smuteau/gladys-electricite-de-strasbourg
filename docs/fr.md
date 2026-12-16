@@ -12,8 +12,9 @@ a besoin. Gladys calcule ensuite le coût de votre consommation tout seul, à pa
 suivez déjà (Linky, TIC, pince ampèremétrique…).
 
 L'intégration ne se connecte pas à votre Espace client ÉS et il n'y a aucun identifiant à saisir. Elle ne
-va sur Internet que pour l'option EJP : elle lit les jours EJP sur le site public
-[ejp.es.fr](https://ejp.es.fr/), et seulement si vous avez un contrat EJP.
+va sur Internet que pour l'option EJP, et seulement si vous avez un contrat EJP : elle lit les jours EJP
+sur le site public [ejp.es.fr](https://ejp.es.fr/) et regarde une fois par jour sur
+[es.fr](https://particuliers.es.fr/documentation) si ÉS a publié une nouvelle grille tarifaire EJP.
 
 ## Les contrats proposés
 
@@ -113,9 +114,30 @@ demain », le nombre de jours EJP de la saison et les jours restants. Au début 
 pointe mobile, le déclencheur de Gladys « Quand le prix ou la tranche tarifaire d'un contrat d'énergie
 change » prend le relais.
 
-**Les prix.** Ils sont pré-remplis avec la grille ÉS en vigueur. Le tarif réglementé change en général au
-1er février et au 1er août : donnez alors une date de fin à votre contrat EJP, la veille, et créez un
-nouveau contrat dans Gladys à cette date, avec les nouveaux prix.
+**Le widget.** Ajoutez le widget **« Option EJP ÉS »** à un tableau de bord. Il affiche :
+
+- le prix actuel de votre contrat EJP, en rouge pendant la pointe mobile ;
+- les jours EJP restants dans la saison et les jours normaux restants jusqu'au 31 mars ;
+- la période en cours (« Heures normales » ou « Pointe mobile jusqu'à 1 h »), aujourd'hui et demain
+  (« Pas encore connu » tant qu'ÉS ne l'a pas publié, en général à partir de 16 h).
+
+Hors saison (d'avril à octobre), il n'affiche que le prix et la période.
+
+**Les prix et les nouvelles grilles.** Ils sont pré-remplis avec la grille ÉS en vigueur. Le tarif
+réglementé change en général au 1er février et au 1er août. Une fois par jour, l'intégration regarde si ÉS
+a mis en ligne une nouvelle grille sur la page Documentation de son site, sans télécharger le fichier tant
+qu'il n'a pas changé. Si c'est le cas :
+
+- le widget affiche « Nouvelle grille du … », avec le bouton **« Voir la grille »** ;
+- le déclencheur **« Nouvelle grille tarifaire ÉS »** lance une scène, une fois par grille : pour vous
+  envoyer une notification, par exemple. La scène peut lire la date de mise en ligne et l'adresse de la
+  grille.
+
+Créez alors un nouveau contrat EJP dans Gladys à la date du changement, avec les nouveaux prix. L'alerte du
+widget disparaît d'elle-même dès qu'un nouveau contrat EJP apparaît ou que les prix d'un contrat EJP
+changent. La grille contient aussi l'option Base : si elle ne change rien pour vous, cliquez sur
+**« C'est fait »**. Si le site d'ÉS ne répond pas, l'intégration réessaie le lendemain ; l'erreur est notée
+une fois dans l'onglet **Journaux** de l'intégration.
 
 ## Sources des prix
 

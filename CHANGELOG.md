@@ -17,6 +17,11 @@ All notable changes to this integration are documented here. The format follows
 - The « Déclarer un jour EJP » scene action, for the EJP signal of the meter: the declared day wins over
   ejp.es.fr. The configuration can turn ejp.es.fr off.
 - The « Jour EJP annoncé » scene trigger, when ejp.es.fr announces an EJP day.
+- The « Option EJP ÉS » dashboard widget: the current period and price of the EJP contract, today and
+  tomorrow, the EJP and normal days left in the season.
+- A daily check of the ÉS price grid of the EJP option (only while an EJP contract exists): a new grid
+  shows on the widget, with a link to it and a « C'est fait » button, and fires the new « Nouvelle grille
+  tarifaire ÉS » scene trigger once.
 
 ### Changed
 

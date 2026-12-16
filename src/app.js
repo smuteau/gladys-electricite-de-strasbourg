@@ -7,7 +7,9 @@
 import { createLogger } from '@gladysassistant/integration-sdk';
 import { ContractService } from './service.js';
 import { DECLARE_ACTION } from './ejp.js';
+import { GRID_DONE_ACTION } from './grid.js';
 import { createStore } from './store.js';
+import { WIDGET_KEY } from './widget.js';
 
 const logger = createLogger({ name: 'electricite-de-strasbourg-app' });
 
@@ -39,6 +41,15 @@ export function registerHandlers(gladys, options = {}) {
   });
 
   gladys.onSceneAction(DECLARE_ACTION, (fields) => service.declareEjpDay(fields));
+
+  // The EJP widget: built from what is known, no network call.
+  gladys.onWidgetGet(WIDGET_KEY, async ({ language }) => service.widget(language));
+  gladys.onWidgetAction(WIDGET_KEY, async (actionKey) => {
+    if (actionKey !== GRID_DONE_ACTION) {
+      throw new Error(`Unknown widget action "${actionKey}"`);
+    }
+    return service.gridDone();
+  });
 
   return { service, stop: () => service.stop() };
 }

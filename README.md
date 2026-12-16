@@ -9,7 +9,9 @@ contracts of **ÉS (Électricité de Strasbourg)** to the Gladys energy monitori
 - **French national public holidays**, published to the `holidays-fr` calendar the Week-end options read.
 - **The EJP option of the regulated tariff** (« ÉS Tarif réglementé – EJP »), with the EJP days of ÉS read
   from [ejp.es.fr](https://ejp.es.fr/) into the `es-ejp-days` calendar, a « Jour EJP annoncé » scene
-  trigger and a « Déclarer un jour EJP » scene action for the EJP signal of the meter.
+  trigger and a « Déclarer un jour EJP » scene action for the EJP signal of the meter, the « Option EJP
+  ÉS » dashboard widget, and a daily check for a new ÉS price grid (« Nouvelle grille tarifaire ÉS »
+  trigger).
 
 The other options of the regulated **Tarif Bleu** (Base, Heures Creuses, Tempo) are not in this integration: it lives in the
 community catalogue ([GladysAssistant/energy-contracts](https://github.com/GladysAssistant/energy-contracts),
@@ -17,7 +19,8 @@ community catalogue ([GladysAssistant/energy-contracts](https://github.com/Glady
 subscriptions. Both show up in the same contract wizard of Gladys.
 
 No account: Gladys prices the consumption of the meter it already follows. The only network access is
-ejp.es.fr, while an EJP contract exists.
+for the EJP option, while an EJP contract exists: ejp.es.fr, and once a day the Documentation page of es.fr
+and a HEAD of the EJP price grid.
 
 User documentation: [English](docs/en.md) · [Français](docs/fr.md) · [Deutsch](docs/de.md) · [Español](docs/es.md). Requires Gladys 5.3.0 or later.
 

@@ -7,6 +7,12 @@
   "sources": [
     "https://particuliers.es.fr/sites/default/files/documents/2026.02.01_PART_EXTINCTION_BASE_EJP.pdf"
   ],
+  "document": {
+    "page": "https://particuliers.es.fr/documentation",
+    "url": "https://particuliers.es.fr/sites/default/files/documents/2026.02.01_PART_EXTINCTION_BASE_EJP.pdf",
+    "last_modified": "2026-08-04T08:48:47Z",
+    "etag": "\"6a71a76f-9f575\""
+  },
   "normal_price": 0.17894,
   "mobile_peak_price": 0.43238,
   "subscription_per_month": {

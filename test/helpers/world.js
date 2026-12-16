@@ -1,13 +1,15 @@
 // -----------------------------------------------------------------------------
 // A running integration against the SDK's fake Gladys, with a clock the test
 // sets, contracts as the core serves them (GET /energy/contract), /data kept
-// in memory and a fake ejp.es.fr (test/helpers/ejp-api.js). No network.
+// in memory, a fake ejp.es.fr (test/helpers/ejp-api.js) and a fake es.fr
+// (test/helpers/es-site.js). No network.
 // -----------------------------------------------------------------------------
 
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
 import { registerHandlers } from '../../src/app.js';
 import { buildEnergyContracts, EJP_CALENDAR } from '../../src/templates.js';
 import { createEjpApi } from './ejp-api.js';
+import { createEsSite } from './es-site.js';
 
 const { templates } = buildEnergyContracts();
 
@@ -49,6 +51,7 @@ export function createMemoryStore(files = {}) {
  *   null: the key is not ours (another integration owns it, 403)
  * @param {Array} [options.ejpCalendar] entries already in `es-ejp-days`
  * @param {object} [options.ejpApi] the fake ejp.es.fr (createEjpApi)
+ * @param {object} [options.esSite] the fake es.fr (createEsSite)
  * @param {object} [options.config] the configuration values
  * @param {string} [options.at] the instant of the start (ISO)
  */
@@ -57,6 +60,7 @@ export async function createWorld({
   calendar = [],
   ejpCalendar = [],
   ejpApi = createEjpApi(),
+  esSite = createEsSite(),
   config = {},
   at = '2026-11-15T08:00:00Z',
   store = createMemoryStore(),
@@ -74,12 +78,15 @@ export async function createWorld({
   const app = registerHandlers(gladys, {
     store,
     now: () => clock.ms,
-    fetch: ejpApi.fetch,
+    fetch: (url, init) =>
+      String(url).startsWith('https://ejp.es.fr/')
+        ? ejpApi.fetch(url, init)
+        : esSite.fetch(url, init),
     timers: false,
   });
   if (connect) {
     await gladys.connect();
-    await app.service.queue;
+    await app.service.idle();
   }
   return {
     gladys,
@@ -88,10 +95,20 @@ export async function createWorld({
     clock,
     store,
     ejpApi,
-    /** Sets the clock and runs one sync. */
+    esSite,
+    /** Sets the clock and runs one sync, the grid check included. */
     async at(instant) {
       clock.ms = Date.parse(instant);
       await app.service.sync();
+      await app.service.idle();
+    },
+    /** The content of the EJP widget, as a dashboard asks for it. */
+    async widget(language = 'fr') {
+      const ack = await gladys.fake.widgetGet('ejp', { language });
+      if (!ack?.success) {
+        throw new Error(ack.error ?? 'widget.get failed');
+      }
+      return ack.data.content;
     },
     /** The `es-ejp-days` entries Gladys holds: { date: value } (the fake stores UTC midnights). */
     ejpDays: () =>

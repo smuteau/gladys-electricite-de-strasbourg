@@ -146,6 +146,19 @@ export class EjpCalendar {
     return this.online.get(Number(date.slice(0, 4)))?.has(date) ? EJP_VALUE : undefined;
   }
 
+  /**
+   * What is known of a day, for the widget: the scene's value, else
+   * ejp.es.fr's (normal days included), 'normal' out of the season, undefined
+   * while it is not known yet.
+   */
+  dayOf(date) {
+    const value = this.valueOf(date) ?? this.known.get(date);
+    if (value !== undefined) {
+      return value;
+    }
+    return seasonOf(date) ? undefined : NORMAL_VALUE;
+  }
+
   /** EJP days of the season of a date, up to the date included. */
   seasonCount(date) {
     const season = seasonOf(date);

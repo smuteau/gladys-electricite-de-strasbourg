@@ -59,10 +59,10 @@
 			"type": "section",
 			"label": { "en": "EJP days", "fr": "Jours EJP", "de": "EJP-Tage", "es": "Días EJP" },
 			"description": {
-				"en": "Only for a contract of the « ÉS Regulated tariff – EJP » template. The EJP days of ÉS are read from ejp.es.fr: the day after is published the day before from 16:00. If your meter's EJP signal reaches Gladys (a module on its contact), a scene can declare the day with the « Declare an EJP day » action: the declared day wins over ejp.es.fr. Turn ejp.es.fr off and the scenes are the only source; the days already known stay.",
-				"fr": "Seulement pour un contrat du modèle « ÉS Tarif réglementé – EJP ». Les jours EJP d'ÉS sont lus sur ejp.es.fr : le lendemain est publié la veille à partir de 16 h. Si le signal EJP de votre compteur arrive dans Gladys (un module sur son contact), une scène peut déclarer le jour avec l'action « Déclarer un jour EJP » : le jour déclaré l'emporte sur ejp.es.fr. Sans ejp.es.fr, les scènes sont la seule source ; les jours déjà connus restent.",
-				"de": "Nur für einen Vertrag der Vorlage „ÉS Regulierter Tarif – EJP“. Die EJP-Tage von ÉS werden von ejp.es.fr gelesen: der Folgetag wird am Vortag ab 16 Uhr veröffentlicht. Erreicht das EJP-Signal Ihres Zählers Gladys (ein Modul an seinem Kontakt), kann eine Szene den Tag mit der Aktion „EJP-Tag melden“ melden: der gemeldete Tag hat Vorrang vor ejp.es.fr. Ohne ejp.es.fr sind die Szenen die einzige Quelle; die bereits bekannten Tage bleiben.",
-				"es": "Solo para un contrato de la plantilla «ÉS Tarifa regulada – EJP». Los días EJP de ÉS se leen en ejp.es.fr: el día siguiente se publica la víspera a partir de las 16:00. Si la señal EJP de su contador llega a Gladys (un módulo en su contacto), una escena puede declarar el día con la acción «Declarar un día EJP»: el día declarado prevalece sobre ejp.es.fr. Sin ejp.es.fr, las escenas son la única fuente; los días ya conocidos se conservan."
+				"en": "Only for a contract of the « ÉS Regulated tariff – EJP » template. The EJP days of ÉS are read from ejp.es.fr: the day after is published the day before from 16:00. If your meter's EJP signal reaches Gladys (a module on its contact), a scene can declare the day with the « Declare an EJP day » action: the declared day wins over ejp.es.fr. Turn ejp.es.fr off and the scenes are the only source; the days already known stay. Once a day, the integration also checks on es.fr whether ÉS published a new EJP price grid: the « ÉS EJP option » widget and the « New ÉS price grid » trigger tell you.",
+				"fr": "Seulement pour un contrat du modèle « ÉS Tarif réglementé – EJP ». Les jours EJP d'ÉS sont lus sur ejp.es.fr : le lendemain est publié la veille à partir de 16 h. Si le signal EJP de votre compteur arrive dans Gladys (un module sur son contact), une scène peut déclarer le jour avec l'action « Déclarer un jour EJP » : le jour déclaré l'emporte sur ejp.es.fr. Sans ejp.es.fr, les scènes sont la seule source ; les jours déjà connus restent. Une fois par jour, l'intégration vérifie aussi sur es.fr si ÉS a publié une nouvelle grille tarifaire EJP : le widget « Option EJP ÉS » et le déclencheur « Nouvelle grille tarifaire ÉS » vous préviennent.",
+				"de": "Nur für einen Vertrag der Vorlage „ÉS Regulierter Tarif – EJP“. Die EJP-Tage von ÉS werden von ejp.es.fr gelesen: der Folgetag wird am Vortag ab 16 Uhr veröffentlicht. Erreicht das EJP-Signal Ihres Zählers Gladys (ein Modul an seinem Kontakt), kann eine Szene den Tag mit der Aktion „EJP-Tag melden“ melden: der gemeldete Tag hat Vorrang vor ejp.es.fr. Ohne ejp.es.fr sind die Szenen die einzige Quelle; die bereits bekannten Tage bleiben. Einmal täglich prüft die Integration außerdem auf es.fr, ob ÉS eine neue EJP-Preistabelle veröffentlicht hat: das Widget „EJP-Option ÉS“ und der Auslöser „Neue ÉS-Preistabelle“ informieren Sie.",
+				"es": "Solo para un contrato de la plantilla «ÉS Tarifa regulada – EJP». Los días EJP de ÉS se leen en ejp.es.fr: el día siguiente se publica la víspera a partir de las 16:00. Si la señal EJP de su contador llega a Gladys (un módulo en su contacto), una escena puede declarar el día con la acción «Declarar un día EJP»: el día declarado prevalece sobre ejp.es.fr. Sin ejp.es.fr, las escenas son la única fuente; los días ya conocidos se conservan. Una vez al día, la integración comprueba también en es.fr si ÉS publicó una nueva tabla de precios EJP: el widget «Opción EJP ÉS» y el disparador «Nueva tabla de precios ÉS» le avisan."
 			},
 			"links": [
 				{
@@ -122,6 +122,43 @@
 						"fr": "Jours EJP restants dans la saison",
 						"de": "Verbleibende EJP-Tage dieser Saison",
 						"es": "Días EJP restantes en la temporada"
+					}
+				}
+			]
+		},
+		{
+			"key": "ejp_grid_published",
+			"label": {
+				"en": "New ÉS price grid",
+				"fr": "Nouvelle grille tarifaire ÉS",
+				"de": "Neue ÉS-Preistabelle",
+				"es": "Nueva tabla de precios ÉS"
+			},
+			"description": {
+				"en": "ÉS put a new price grid of the EJP option online on es.fr (checked once a day). Once per grid.",
+				"fr": "ÉS a mis en ligne sur es.fr une nouvelle grille tarifaire de l'option EJP (vérifié une fois par jour). Une fois par grille.",
+				"de": "ÉS hat auf es.fr eine neue Preistabelle der EJP-Option veröffentlicht (einmal täglich geprüft). Einmal pro Tabelle.",
+				"es": "ÉS publicó en es.fr una nueva tabla de precios de la opción EJP (comprobado una vez al día). Una vez por tabla."
+			},
+			"variables": [
+				{
+					"key": "published_on",
+					"type": "string",
+					"label": {
+						"en": "Put online on (YYYY-MM-DD)",
+						"fr": "Mise en ligne le (AAAA-MM-JJ)",
+						"de": "Veröffentlicht am (JJJJ-MM-TT)",
+						"es": "Publicada el (AAAA-MM-DD)"
+					}
+				},
+				{
+					"key": "url",
+					"type": "string",
+					"label": {
+						"en": "Address of the grid (PDF)",
+						"fr": "Adresse de la grille (PDF)",
+						"de": "Adresse der Tabelle (PDF)",
+						"es": "Dirección de la tabla (PDF)"
 					}
 				}
 			]
@@ -189,6 +226,19 @@
 					}
 				}
 			]
+		}
+	],
+	"widgets": [
+		{
+			"key": "ejp",
+			"label": { "en": "ÉS EJP option", "fr": "Option EJP ÉS", "de": "EJP-Option ÉS", "es": "Opción EJP ÉS" },
+			"description": {
+				"en": "EJP period and price in force, EJP and normal days left, new ÉS price grids.",
+				"fr": "Période et prix EJP en cours, jours EJP et normaux restants, nouvelles grilles ÉS.",
+				"de": "EJP-Zeitraum und gültiger Preis, verbleibende EJP- und Normaltage, neue ÉS-Preistabellen.",
+				"es": "Periodo y precio EJP vigentes, días EJP y normales restantes, nuevas tablas de precios ÉS."
+			},
+			"icon": "zap"
 		}
 	],
 	"energy_contracts": {

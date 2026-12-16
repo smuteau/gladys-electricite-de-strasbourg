@@ -96,18 +96,31 @@ test('the configuration page: an explanation, and the ejp.es.fr toggle on by def
     ],
   );
   assert.equal(manifest.config_schema[2].default, true);
-  for (const key of ['actions', 'widgets']) {
-    assert.equal(manifest[key], undefined, key);
+  assert.equal(manifest.actions, undefined);
+});
+
+test('one widget, « Option EJP ÉS », under a key that never changes, with no setting', () => {
+  assert.deepEqual(
+    manifest.widgets.map((widget) => [widget.key, widget.icon, widget.settings]),
+    [['ejp', 'zap', undefined]],
+  );
+  for (const lang of LANGUAGES) {
+    const { label, description } = manifest.widgets[0];
+    assert.ok(label[lang].length >= 3 && label[lang].length <= 30, `label.${lang}`);
+    assert.ok(description[lang].length <= 100, `description.${lang}`);
   }
 });
 
-test('the scenes: « Jour EJP annoncé » and « Déclarer un jour EJP », under keys that never change', () => {
+test('the scenes: « Jour EJP annoncé », « Nouvelle grille tarifaire ÉS » and « Déclarer un jour EJP », under keys that never change', () => {
   assert.deepEqual(
     manifest.scene_triggers.map((trigger) => [
       trigger.key,
       (trigger.variables ?? []).map((variable) => variable.key),
     ]),
-    [['ejp_day_announced', ['date', 'is_tomorrow', 'season_count', 'days_left']]],
+    [
+      ['ejp_day_announced', ['date', 'is_tomorrow', 'season_count', 'days_left']],
+      ['ejp_grid_published', ['published_on', 'url']],
+    ],
   );
   assert.deepEqual(
     manifest.scene_actions.map((action) => [
@@ -128,7 +141,7 @@ test('the scenes: « Jour EJP annoncé » and « Déclarer un jour EJP », under
   );
 });
 
-test('the integration registers the scene action and the configuration change, nothing else', async () => {
+test('the integration registers the scene action, the configuration change and the widget, nothing else', async () => {
   const { createFakeGladys } = await import('@gladysassistant/integration-sdk/testing');
   const bare = Object.keys(createFakeGladys({}).handlers ?? {});
   const world = await createWorld({ connect: false });
@@ -136,7 +149,7 @@ test('the integration registers the scene action and the configuration change, n
     Object.keys(world.gladys.handlers ?? {})
       .filter((key) => !bare.includes(key))
       .sort(),
-    ['configUpdated', 'sceneAction:declare_ejp_day'],
+    ['configUpdated', 'sceneAction:declare_ejp_day', 'widget:ejp', 'widgetAction:ejp'],
   );
 });
 
