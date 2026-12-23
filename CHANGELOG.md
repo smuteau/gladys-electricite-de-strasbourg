@@ -7,6 +7,11 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- Development tools: `cross-spawn` moves to 7.1.2, which fixes its command injections on Windows
+  (CVE-2026-137199). It is not part of the image: nothing changes in the integration itself.
+
 ## [0.3.1] - 2026-12-16
 
 ### Fixed
