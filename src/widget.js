@@ -177,11 +177,23 @@ function formatPrice(value, language) {
   }
 }
 
+// One formatter per language, kept: each new Intl.DateTimeFormat holds about 25 KB outside the
+// JavaScript heap, which Node is slow to give back.
+const dateFormatters = new Map();
+
+function dateFormatter(language) {
+  if (!dateFormatters.has(language)) {
+    dateFormatters.set(
+      language,
+      new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' }),
+    );
+  }
+  return dateFormatters.get(language);
+}
+
 function formatDate(date, language) {
   try {
-    return new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-      new Date(`${date}T00:00:00Z`),
-    );
+    return dateFormatter(language).format(new Date(`${date}T00:00:00Z`));
   } catch {
     return date;
   }

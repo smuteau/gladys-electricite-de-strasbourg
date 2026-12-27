@@ -116,6 +116,25 @@ test('a new grid under the same name: the alert on the widget and one scene even
   assert.ok(gridRow(await world.widget()));
 });
 
+test('the date of the new grid reuses one formatter per language', async (t) => {
+  const world = await createWorld({
+    esSite: createEsSite({
+      files: { [SHIPPED.url]: { etag: '"new"', last_modified: '2027-02-03T09:00:00Z' } },
+    }),
+    contracts: [ejpContract()],
+    at: '2027-02-03T10:00:00Z',
+  });
+  const french = gridRow(await world.widget());
+  assert.equal(french.value, 'Nouvelle grille du 3 févr. 2027');
+  await world.widget('de');
+
+  const created = t.mock.method(Intl, 'DateTimeFormat');
+  assert.deepEqual(gridRow(await world.widget()), french);
+  const german = (await world.widget('de')).components.find((c) => c.type === 'status').items;
+  assert.ok(german.some((item) => item.value === 'Neue Tabelle vom 03.02.2027'));
+  assert.equal(created.mock.callCount(), 0);
+});
+
 test("« C'est fait » ends the alert, for good", async () => {
   const store = createMemoryStore();
   const esSite = createEsSite({

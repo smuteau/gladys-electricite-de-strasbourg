@@ -7,6 +7,11 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Memory growth: while the alert of a new price grid is shown, the widget no longer creates a new date
+  formatter each time it is refreshed.
+
 ## [0.3.2] - 2026-12-23
 
 ### Security
