@@ -7,6 +7,8 @@ All notable changes to this integration are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-27
+
 ### Fixed
 
 - Memory growth: while the alert of a new price grid is shown, the widget no longer creates a new date
@@ -80,7 +82,8 @@ already created keep working as they are.
 - French national public holidays published to the `holidays-fr` calendar for the Week-end options.
 - User documentation in English, French, German and Spanish.
 
-[Unreleased]: https://github.com/smuteau/gladys-electricite-de-strasbourg/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/smuteau/gladys-electricite-de-strasbourg/compare/v0.3.3...HEAD
+[0.3.3]: https://github.com/smuteau/gladys-electricite-de-strasbourg/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/smuteau/gladys-electricite-de-strasbourg/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/smuteau/gladys-electricite-de-strasbourg/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/smuteau/gladys-electricite-de-strasbourg/compare/v0.2.1...v0.3.0
